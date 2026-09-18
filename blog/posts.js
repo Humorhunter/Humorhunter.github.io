@@ -8,5 +8,13 @@ const POSTS = [
     summary: "这是博客的第一篇文章，介绍本站的结构，以及如何扩展它。",
     tags: ["公告", "指南"],
     file: "posts/hello-world.html"
+  },
+  {
+    id: "first-novel",
+    title: "当我证明出P=NP",
+    date: "2026-09-18",
+    summary: "我证明出P=NP那天，整个世界都疯了。",
+    tags: ["小说"],
+    file: "posts/first-novel.html"
   }
 ];
