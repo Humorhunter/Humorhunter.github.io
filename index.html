@@ -3,105 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的 GitHub Pages</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: #333;
-      padding: 20px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 48px 40px;
-      max-width: 520px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-    }
-
-    .avatar {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 24px;
-      font-size: 36px;
-    }
-
-    h1 {
-      font-size: 28px;
-      margin-bottom: 12px;
-      color: #1a1a1a;
-    }
-
-    p {
-      font-size: 16px;
-      line-height: 1.7;
-      color: #666;
-      margin-bottom: 28px;
-    }
-
-    .links {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .links a {
-      display: inline-block;
-      padding: 10px 22px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: all 0.2s ease;
-      background: #f0f0f5;
-      color: #444;
-    }
-
-    .links a:hover {
-      background: #667eea;
-      color: #fff;
-      transform: translateY(-2px);
-    }
-
-    footer {
-      margin-top: 32px;
-      font-size: 13px;
-      color: #aaa;
-    }
-  </style>
+  <title>Humorhunter · 个人主页</title>
+  <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <div class="card">
-    <div class="avatar">🚀</div>
-    <h1>你好，世界！</h1>
-    <p>
-      这是我的第一个 GitHub Pages 网站。<br>
-      现在它已经上线了，你可以随意修改内容。
-    </p>
-    <div class="links">
-      <a href="https://github.com" target="_blank">GitHub</a>
-      <a href="https://pages.github.com" target="_blank">Pages 文档</a>
+  <nav class="nav">
+    <a href="index.html" class="brand">Humor<span>hunter</span></a>
+    <div class="menu">
+      <a href="index.html" class="active">首页</a>
+      <a href="blog/">博客</a>
     </div>
-    <footer>© 2026 我的个人主页</footer>
-  </div>
+  </nav>
+
+  <header class="hero">
+    <div class="avatar">🚀</div>
+    <h1>你好，我是 Humorhunter</h1>
+    <p class="subtitle">开发者 · 创作者 · 终身学习者</p>
+    <p class="bio">
+      欢迎来到我的个人主页。我在这里分享我的项目、想法与学习笔记，
+      偶尔也会写一些博客。希望你喜欢。
+    </p>
+    <div class="cta">
+      <a href="blog/" class="btn primary">阅读博客</a>
+      <a href="#projects" class="btn ghost">查看项目</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section" id="about">
+      <h2>关于我</h2>
+      <div class="card">
+        <p>
+          我热爱编程与创造，喜欢把想法变成可运行的产品。这里记录了我的成长过程、
+          技术探索，以及对生活的思考。
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <h2>项目</h2>
+      <div class="grid">
+        <div class="project">
+          <h3>个人博客</h3>
+          <p>基于 GitHub Pages 的轻量博客，可扩展，支持文章列表与分类。</p>
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
+          <span class="tag">JS</span>
+        </div>
+        <div class="project">
+          <h3>项目占位</h3>
+          <p>这里可以放你的下一个项目，替换标题、描述和标签即可。</p>
+          <span class="tag">Coming soon</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <h2>联系我</h2>
+      <div class="card">
+        <p>GitHub：<a href="https://github.com/Humorhunter" target="_blank" style="color:var(--accent)">@Humorhunter</a></p>
+        <p>邮箱：<a href="mailto:your@email.com" style="color:var(--accent)">your@email.com</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 Humorhunter · Powered by GitHub Pages</footer>
 </body>
 </html>

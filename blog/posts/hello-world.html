@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你好，博客 · Humorhunter</title>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="../../index.html" class="brand">Humor<span>hunter</span></a>
+    <div class="menu">
+      <a href="../../index.html">首页</a>
+      <a href="../index.html">博客</a>
+    </div>
+  </nav>
+
+  <main class="container article">
+    <a href="../index.html" class="back">← 返回博客</a>
+    <div class="meta">2026-09-18 · 公告</div>
+    <h1>你好，博客</h1>
+    <div class="content">
+      <p>欢迎来到我的博客。这是第一篇文章，用于介绍本站的结构，以及如何扩展它。</p>
+
+      <h2>如何添加新文章</h2>
+      <p>本站的博客采用「清单驱动」的方式，添加一篇文章只需要两步：</p>
+      <ol>
+        <li>在 <code>blog/posts/</code> 目录下新建一个 HTML 文件（可以复制本文件作为模板）。</li>
+        <li>在 <code>blog/posts.js</code> 的 <code>POSTS</code> 数组中追加一项，指向你新建的文件。</li>
+      </ol>
+
+      <pre><code>{
+  id: "my-new-post",
+  title: "我的新文章",
+  date: "2026-10-01",
+  summary: "一句话简介",
+  tags: ["标签1", "标签2"],
+  file: "posts/my-new-post.html"
+}</code></pre>
+
+      <p>保存后，博客列表页会自动按日期倒序展示新文章，无需修改其他代码。</p>
+
+      <h2>结构说明</h2>
+      <ul>
+        <li><code>index.html</code> —— 首页（个人主页）</li>
+        <li><code>blog/index.html</code> —— 博客列表页</li>
+        <li><code>blog/posts.js</code> —— 文章清单（扩展点）</li>
+        <li><code>blog/posts/</code> —— 存放文章 HTML 文件</li>
+        <li><code>assets/css/style.css</code> —— 全局样式</li>
+      </ul>
+
+      <p>Happy blogging! 🎉</p>
+    </div>
+  </main>
+
+  <footer>© 2026 Humorhunter · Powered by GitHub Pages</footer>
+</body>
+</html>

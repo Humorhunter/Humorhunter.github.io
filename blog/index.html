@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博客 · Humorhunter</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="../index.html" class="brand">Humor<span>hunter</span></a>
+    <div class="menu">
+      <a href="../index.html">首页</a>
+      <a href="index.html" class="active">博客</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero" style="padding: 48px 24px 24px;">
+      <h1 style="font-size: 32px;">博客</h1>
+      <p class="subtitle">想法、笔记与分享</p>
+    </header>
+
+    <section class="section">
+      <div class="post-list" id="post-list"></div>
+    </section>
+  </main>
+
+  <footer>© 2026 Humorhunter · Powered by GitHub Pages</footer>
+
+  <script src="posts.js"></script>
+  <script>
+    const list = document.getElementById("post-list");
+    POSTS.sort((a, b) => (a.date < b.date ? 1 : -1));
+    POSTS.forEach((post) => {
+      const item = document.createElement("article");
+      item.className = "post-item";
+      const tags = post.tags
+        .map((t) => `<span class="tag">${t}</span>`)
+        .join("");
+      item.innerHTML = `
+        <div class="meta">${post.date}</div>
+        <h3><a href="${post.file}">${post.title}</a></h3>
+        <p>${post.summary}</p>
+        <div class="tags">${tags}</div>
+      `;
+      list.appendChild(item);
+    });
+  </script>
+</body>
+</html>
