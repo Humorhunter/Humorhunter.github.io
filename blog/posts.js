@@ -16,5 +16,13 @@ const POSTS = [
     summary: "我证明出P=NP那天，整个世界都疯了。",
     tags: ["小说"],
     file: "posts/first-novel.html"
+  },
+  {
+    id: "bullshit",
+    title: "余隙学与隙光界",
+    date: "2026-09-18",
+    summary: "关于「余隙学」与「隙光界」的世界观设定随想。",
+    tags: ["随想", "世界观"],
+    file: "posts/bullshit.html"
   }
 ];

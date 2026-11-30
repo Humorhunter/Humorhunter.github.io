@@ -3,70 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Humorhunter · 个人主页</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <title>Humorhunter</title>
+  <link rel="stylesheet" href="assets/css/world.css">
 </head>
 <body>
-  <nav class="nav">
-    <a href="index.html" class="brand">Humor<span>hunter</span></a>
-    <div class="menu">
-      <a href="index.html" class="active">首页</a>
-      <a href="blog/">博客</a>
+  <canvas id="world-canvas"></canvas>
+
+  <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <div class="hud-top">
+      <span>HUMORHUNTER</span>
+      <span id="hud-lock-state">点击画面锁定视角</span>
     </div>
-  </nav>
-
-  <header class="hero">
-    <div class="avatar">🚀</div>
-    <h1>你好，我是 Humorhunter</h1>
-    <p class="subtitle">开发者 · 创作者 · 终身学习者</p>
-    <p class="bio">
-      欢迎来到我的个人主页。我在这里分享我的项目、想法与学习笔记，
-      偶尔也会写一些博客。希望你喜欢。
-    </p>
-    <div class="cta">
-      <a href="blog/" class="btn primary">阅读博客</a>
-      <a href="#projects" class="btn ghost">查看项目</a>
+    <div class="hud-bottom">
+      <span>WASD 移动 · SHIFT 加速 · SPACE 跳跃 · MOUSE 视角</span>
+      <span class="hud-coords" id="hud-coords">X 0.0 · Y 1.7 · Z 12.0</span>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="section" id="about">
-      <h2>关于我</h2>
-      <div class="card">
-        <p>
-          我热爱编程与创造，喜欢把想法变成可运行的产品。这里记录了我的成长过程、
-          技术探索，以及对生活的思考。
-        </p>
-      </div>
-    </section>
+  <div class="fallback" id="fallback" hidden></div>
 
-    <section class="section" id="projects">
-      <h2>项目</h2>
-      <div class="grid">
-        <div class="project">
-          <h3>个人博客</h3>
-          <p>基于 GitHub Pages 的轻量博客，可扩展，支持文章列表与分类。</p>
-          <span class="tag">HTML</span>
-          <span class="tag">CSS</span>
-          <span class="tag">JS</span>
-        </div>
-        <div class="project">
-          <h3>项目占位</h3>
-          <p>这里可以放你的下一个项目，替换标题、描述和标签即可。</p>
-          <span class="tag">Coming soon</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="contact">
-      <h2>联系我</h2>
-      <div class="card">
-        <p>GitHub：<a href="https://github.com/Humorhunter" target="_blank" style="color:var(--accent)">@Humorhunter</a></p>
-        <p>邮箱：<a href="mailto:your@email.com" style="color:var(--accent)">your@email.com</a></p>
-      </div>
-    </section>
-  </main>
-
-  <footer>© 2026 Humorhunter · Powered by GitHub Pages</footer>
+  <script src="assets/js/three.min.js"></script>
+  <script src="assets/js/world.js"></script>
 </body>
 </html>
