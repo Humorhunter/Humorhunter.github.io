@@ -1,7 +1,11 @@
 :root {
   --bg: #111113;
+  --surface: rgba(14, 14, 16, 0.88);
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.45);
   --text: #f2f2f2;
   --text-muted: rgba(242, 242, 242, 0.72);
+  --text-dim: rgba(242, 242, 242, 0.42);
   --text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
@@ -102,6 +106,40 @@ body {
   text-transform: uppercase;
 }
 
+.hud-top-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lang-toggle {
+  pointer-events: auto;
+  background: rgba(14, 14, 16, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-dim);
+  padding: 3px 8px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.lang-toggle:hover {
+  border-color: var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lang-toggle .sep {
+  margin: 0 4px;
+  opacity: 0.45;
+}
+
+.lang-toggle .active {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .hud-bottom {
   letter-spacing: 0.08em;
 }
@@ -109,6 +147,195 @@ body {
 .hud-coords {
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ---------- Interaction Prompt ---------- */
+.interact-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  text-transform: uppercase;
+}
+
+.interact-prompt[hidden] {
+  display: none;
+}
+
+.prompt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ---------- NPC Dialogue ---------- */
+.dialogue-box {
+  position: fixed;
+  left: 50%;
+  bottom: 10%;
+  transform: translateX(-50%);
+  z-index: 16;
+  width: min(560px, calc(100vw - 40px));
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.dialogue-box[hidden] {
+  display: none;
+}
+
+.dialogue-speaker {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.dialogue-text {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.dialogue-hint {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* ---------- Elevator Menu ---------- */
+.elevator-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at center, rgba(16, 16, 18, 0.45), rgba(6, 6, 8, 0.84));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.elevator-menu[hidden] {
+  display: none;
+}
+
+.elevator-panel {
+  width: min(360px, 100%);
+  background: rgba(12, 12, 14, 0.94);
+  border: 1px solid var(--border-strong);
+  padding: 28px 24px;
+}
+
+.elevator-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.elevator-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.elevator-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.elevator-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--text);
+}
+
+.elevator-btn.is-locked {
+  color: var(--text-dim);
+}
+
+.elevator-btn.is-locked:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--border-strong);
+}
+
+.elevator-lamp {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.elevator-btn:not(.is-locked):hover .elevator-lamp {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.elevator-code {
+  min-width: 28px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.elevator-label {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.elevator-note {
+  margin-top: 14px;
+  min-height: 16px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  text-align: center;
 }
 
 /* ---------- WebGL Fallback ---------- */
