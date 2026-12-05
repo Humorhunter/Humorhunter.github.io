@@ -26,34 +26,18 @@
     </div>
   </div>
 
-  <!-- Proximity interaction prompt -->
-  <div class="interact-prompt" id="interact-prompt" hidden>
-    <span class="prompt-key">E</span>
-    <span class="prompt-label" id="interact-label"></span>
-  </div>
+  <!-- World-space proximity keycap prompt ("E" only) -->
+  <div class="interact-prompt" id="interact-prompt" hidden>E</div>
 
-  <!-- NPC dialogue box -->
+  <!-- World-space NPC dialogue anchored near the character -->
   <div class="dialogue-box" id="dialogue-box" hidden>
-    <div class="dialogue-speaker" id="dialogue-speaker">WATCHER</div>
     <p class="dialogue-text" id="dialogue-text"></p>
-    <div class="dialogue-hint" id="dialogue-hint">[E] 关闭</div>
-  </div>
-
-  <!-- Elevator menu shown after sinking beneath the plain -->
-  <div class="elevator-menu" id="elevator-menu" hidden>
-    <div class="elevator-panel">
-      <div class="elevator-header">
-        <span class="elevator-title" id="elevator-title">LIFT // PANEL</span>
-        <span class="elevator-status" id="elevator-status">UNDERGROUND</span>
-      </div>
-      <div class="elevator-buttons" id="elevator-buttons"></div>
-      <div class="elevator-note" id="elevator-note"></div>
-    </div>
   </div>
 
   <div class="fallback" id="fallback" hidden></div>
 
   <script src="assets/js/three.min.js"></script>
+  <script src="assets/js/GLTFLoader.js"></script>
   <script src="data/npc-dialogue.js"></script>
   <script src="data/elevator-floors.js"></script>
   <script src="assets/js/world.js"></script>

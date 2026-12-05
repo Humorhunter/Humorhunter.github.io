@@ -7,16 +7,8 @@
   const hudCoords = document.getElementById("hud-coords");
   const langToggleBtn = document.getElementById("lang-toggle");
   const interactPromptEl = document.getElementById("interact-prompt");
-  const interactLabelEl = document.getElementById("interact-label");
   const dialogueBoxEl = document.getElementById("dialogue-box");
-  const dialogueSpeakerEl = document.getElementById("dialogue-speaker");
   const dialogueTextEl = document.getElementById("dialogue-text");
-  const dialogueHintEl = document.getElementById("dialogue-hint");
-  const elevatorMenuEl = document.getElementById("elevator-menu");
-  const elevatorTitleEl = document.getElementById("elevator-title");
-  const elevatorStatusEl = document.getElementById("elevator-status");
-  const elevatorButtonsEl = document.getElementById("elevator-buttons");
-  const elevatorNoteEl = document.getElementById("elevator-note");
   const fallbackEl = document.getElementById("fallback");
 
   // ---------------------------------------------------------------------------
@@ -26,26 +18,12 @@
     ch: {
       lockOn: "ESC 解锁",
       lockOff: "点击锁定",
-      talk: "对话",
-      sit: "坐下",
-      speaker: "守望者",
-      dialogueClose: "[E] 关闭",
-      elevatorTitle: "梯控 // PANEL",
-      elevatorStatus: "地下",
-      lockedNote: "该楼层暂未开放",
       noEngine: "未能加载 3D 引擎，请检查本地资源。",
       noWebGL: "当前浏览器不支持 WebGL，无法展示 3D 世界。"
     },
     en: {
       lockOn: "ESC",
       lockOff: "CLICK",
-      talk: "TALK",
-      sit: "SIT",
-      speaker: "WATCHER",
-      dialogueClose: "[E] CLOSE",
-      elevatorTitle: "LIFT // PANEL",
-      elevatorStatus: "SUB-LEVEL",
-      lockedNote: "THIS SECTOR IS LOCKED",
       noEngine: "Failed to load 3D engine.",
       noWebGL: "WebGL is not supported in this browser."
     }
@@ -150,8 +128,7 @@
         "}"
       ].join("\n")
     });
-    const dome = new THREE.Mesh(geo, mat);
-    scene.add(dome);
+    scene.add(new THREE.Mesh(geo, mat));
   }
   createSkyDome();
 
@@ -189,7 +166,6 @@
     ctx.fillStyle = "#1b1b1d";
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle monochrome concrete grain
     for (let i = 0; i < 14000; i++) {
       const x = Math.floor(rng() * size);
       const y = Math.floor(rng() * size);
@@ -198,7 +174,6 @@
       ctx.fillRect(x, y, 1, 1);
     }
 
-    // Fine architectural grid for spatial movement feedback
     ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
     ctx.lineWidth = 1;
     const step = 128;
@@ -214,7 +189,6 @@
       ctx.stroke();
     }
 
-    // Subtle tile border
     ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
     ctx.lineWidth = 1;
     ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
@@ -232,7 +206,6 @@
     const repX = (maxX - minX) / TILE_WORLD_SIZE;
     const repZ = (maxZ - minZ) / TILE_WORLD_SIZE;
     tex.repeat.set(repX, repZ);
-    // World-aligned offset (shifted by 0.5 tile so x=0 sits centered on a tile)
     tex.offset.set(minX / TILE_WORLD_SIZE + 0.5, -maxZ / TILE_WORLD_SIZE + 0.5);
     tex.anisotropy = maxAniso;
     return new THREE.MeshStandardMaterial({
@@ -300,7 +273,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Plain with Shaft Cutout for the Descending Bench Unit
+  // Plain with Seamless Cutout for the Descending Bench Unit
   // ---------------------------------------------------------------------------
   const PLAIN_HALF = 800;
   const LIFT_X = 2.6;
@@ -325,19 +298,19 @@
     scene.add(mesh);
   }
 
-  addPlainStrip(-PLAIN_HALF, PLAIN_HALF, -PLAIN_HALF, HOLE_MIN_Z); // North
-  addPlainStrip(-PLAIN_HALF, PLAIN_HALF, HOLE_MAX_Z, PLAIN_HALF);  // South
-  addPlainStrip(-PLAIN_HALF, HOLE_MIN_X, HOLE_MIN_Z, HOLE_MAX_Z);  // West
-  addPlainStrip(HOLE_MAX_X, PLAIN_HALF, HOLE_MIN_Z, HOLE_MAX_Z);   // East
+  addPlainStrip(-PLAIN_HALF, PLAIN_HALF, -PLAIN_HALF, HOLE_MIN_Z);
+  addPlainStrip(-PLAIN_HALF, PLAIN_HALF, HOLE_MAX_Z, PLAIN_HALF);
+  addPlainStrip(-PLAIN_HALF, HOLE_MIN_X, HOLE_MIN_Z, HOLE_MAX_Z);
+  addPlainStrip(HOLE_MAX_X, PLAIN_HALF, HOLE_MIN_Z, HOLE_MAX_Z);
 
   // Underground elevator shaft walls beneath the cutout
   const SHAFT_DEPTH = 26;
   const shaftWallMat = new THREE.MeshStandardMaterial({
-    color: 0x141416,
-    roughness: 0.92,
-    metalness: 0.06
+    color: 0x161619,
+    roughness: 0.9,
+    metalness: 0.08
   });
-  const shaftBandMat = new THREE.MeshBasicMaterial({ color: 0x2e2e33 });
+  const shaftBandMat = new THREE.MeshBasicMaterial({ color: 0x2d2d32 });
 
   function buildShaft() {
     const wallThickness = 0.3;
@@ -357,10 +330,9 @@
       scene.add(wall);
     });
 
-    // Subtle monochrome horizontal ring markers inside the shaft for depth cue
     for (let y = -2.5; y >= -18; y -= 2.5) {
       const ringNorth = new THREE.Mesh(
-        new THREE.BoxGeometry(LIFT_W - 0.04, 0.05, 0.04),
+        new THREE.BoxGeometry(LIFT_W - 0.04, 0.04, 0.04),
         shaftBandMat
       );
       ringNorth.position.set(LIFT_X, y, HOLE_MIN_Z + 0.02);
@@ -371,7 +343,7 @@
       scene.add(ringSouth);
 
       const ringWest = new THREE.Mesh(
-        new THREE.BoxGeometry(0.04, 0.05, LIFT_D - 0.04),
+        new THREE.BoxGeometry(0.04, 0.04, LIFT_D - 0.04),
         shaftBandMat
       );
       ringWest.position.set(HOLE_MIN_X + 0.02, y, LIFT_Z);
@@ -381,15 +353,69 @@
       ringEast.position.x = HOLE_MAX_X - 0.02;
       scene.add(ringEast);
     }
-
-    const shaftLight = new THREE.PointLight(0xd8dce4, 0.85, 22, 1.5);
-    shaftLight.position.set(LIFT_X, -4.5, LIFT_Z);
-    scene.add(shaftLight);
   }
   buildShaft();
 
+  // Sliding ceiling panels that seal the overhead shaft opening after stopping
+  const ceilingHalfW = LIFT_W / 2;
+  const ceilingThickness = 0.36;
+  const ceilingBottomMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1b1f,
+    roughness: 0.9,
+    metalness: 0.08
+  });
+
+  const ceilingLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(ceilingHalfW, ceilingThickness, LIFT_D),
+    [
+      ceilingBottomMat,
+      ceilingBottomMat,
+      createWorldAlignedGroundMaterial(HOLE_MIN_X, LIFT_X, HOLE_MIN_Z, HOLE_MAX_Z),
+      ceilingBottomMat,
+      ceilingBottomMat,
+      ceilingBottomMat
+    ]
+  );
+  const ceilingRight = new THREE.Mesh(
+    new THREE.BoxGeometry(ceilingHalfW, ceilingThickness, LIFT_D),
+    [
+      ceilingBottomMat,
+      ceilingBottomMat,
+      createWorldAlignedGroundMaterial(LIFT_X, HOLE_MAX_X, HOLE_MIN_Z, HOLE_MAX_Z),
+      ceilingBottomMat,
+      ceilingBottomMat,
+      ceilingBottomMat
+    ]
+  );
+  ceilingLeft.position.set(LIFT_X - ceilingHalfW * 1.5, -ceilingThickness / 2, LIFT_Z);
+  ceilingRight.position.set(LIFT_X + ceilingHalfW * 1.5, -ceilingThickness / 2, LIFT_Z);
+  ceilingLeft.visible = false;
+  ceilingRight.visible = false;
+  scene.add(ceilingLeft);
+  scene.add(ceilingRight);
+
+  function setCeilingProgress(p) {
+    const clamped = Math.max(0, Math.min(1, p));
+    const visible = clamped > 0.005;
+    ceilingLeft.visible = visible;
+    ceilingRight.visible = visible;
+    const ease = 1 - Math.pow(1 - clamped, 3);
+    const retract = (1 - ease) * ceilingHalfW;
+    ceilingLeft.position.x = LIFT_X - ceilingHalfW / 2 - retract;
+    ceilingRight.position.x = LIFT_X + ceilingHalfW / 2 + retract;
+  }
+
+  // Underground illumination (starts off, turns on once ceiling closes)
+  const chamberLight = new THREE.PointLight(0xf2f2f6, 0, 18, 1.4);
+  chamberLight.position.set(LIFT_X, -3.2, LIFT_Z);
+  scene.add(chamberLight);
+
+  const wallPanelLight = new THREE.PointLight(0xffffff, 0, 8, 1.5);
+  wallPanelLight.position.set(LIFT_X, -6.1, LIFT_Z + 1.4);
+  scene.add(wallPanelLight);
+
   // ---------------------------------------------------------------------------
-  // Descending Ground Unit + Bench
+  // Descending Ground Unit (Flush & Seamless with Surrounding Plain)
   // ---------------------------------------------------------------------------
   const liftGroup = new THREE.Group();
   liftGroup.position.set(LIFT_X, 0, LIFT_Z);
@@ -407,101 +433,55 @@
     roughness: 0.9,
     metalness: 0.1
   });
+  // Exact match to cutout dimensions so there are zero visible seams or gaps
   const slabMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(LIFT_W - 0.06, slabH, LIFT_D - 0.06),
+    new THREE.BoxGeometry(LIFT_W, slabH, LIFT_D),
     [slabSideMat, slabSideMat, slabTopMat, slabSideMat, slabSideMat, slabSideMat]
   );
   slabMesh.position.y = -slabH / 2;
   slabMesh.receiveShadow = true;
   liftGroup.add(slabMesh);
 
-  // Subtle recessed rim frame on the lift slab so the platform reads intentionally
-  const seamMat = new THREE.MeshBasicMaterial({ color: 0x2c2c30 });
-  const seamN = new THREE.Mesh(new THREE.BoxGeometry(LIFT_W - 0.06, 0.01, 0.04), seamMat);
-  seamN.position.set(0, 0.005, -(LIFT_D - 0.1) / 2);
-  liftGroup.add(seamN);
-  const seamS = seamN.clone();
-  seamS.position.z = (LIFT_D - 0.1) / 2;
-  liftGroup.add(seamS);
-  const seamW = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, LIFT_D - 0.06), seamMat);
-  seamW.position.set(-(LIFT_W - 0.1) / 2, 0.005, 0);
-  liftGroup.add(seamW);
-  const seamE = seamW.clone();
-  seamE.position.x = (LIFT_W - 0.1) / 2;
-  liftGroup.add(seamE);
-
-  // Minimalist monochrome bench mounted on the descending ground unit
-  function buildBench() {
-    const bench = new THREE.Group();
-    const legMat = new THREE.MeshStandardMaterial({
-      color: 0x151517,
-      roughness: 0.65,
-      metalness: 0.45
-    });
-    const slatMat = new THREE.MeshStandardMaterial({
-      color: 0x3b3b40,
-      roughness: 0.8,
-      metalness: 0.12
-    });
-
-    const legX = 0.88;
-    [-legX, legX].forEach(function (lx) {
-      const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.08), legMat);
-      frontLeg.position.set(lx, 0.22, 0.22);
-      frontLeg.castShadow = true;
-      frontLeg.receiveShadow = true;
-      bench.add(frontLeg);
-
-      const backLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.86, 0.08), legMat);
-      backLeg.position.set(lx, 0.43, -0.22);
-      backLeg.castShadow = true;
-      backLeg.receiveShadow = true;
-      bench.add(backLeg);
-
-      const crossBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.52), legMat);
-      crossBar.position.set(lx, 0.4, 0);
-      crossBar.castShadow = true;
-      bench.add(crossBar);
-    });
-
-    // Three seat slats
-    [-0.16, 0, 0.16].forEach(function (sz) {
-      const slat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.055, 0.13), slatMat);
-      slat.position.set(0, 0.465, sz);
-      slat.castShadow = true;
-      slat.receiveShadow = true;
-      bench.add(slat);
-    });
-
-    // Two backrest slats
-    [0.66, 0.81].forEach(function (by) {
-      const backSlat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.05), slatMat);
-      backSlat.position.set(0, by, -0.2);
-      backSlat.castShadow = true;
-      backSlat.receiveShadow = true;
-      bench.add(backSlat);
-    });
-
-    liftGroup.add(bench);
+  // ---------------------------------------------------------------------------
+  // Monochrome Conversion Helper for GLB Models
+  // ---------------------------------------------------------------------------
+  function toGrayscaleLuminance(r, g, b) {
+    return 0.299 * r + 0.587 * g + 0.114 * b;
   }
-  buildBench();
+
+  function convertModelToMonochrome(root) {
+    root.traverse(function (obj) {
+      if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+
+      if (obj.geometry && obj.geometry.attributes && obj.geometry.attributes.color) {
+        const attr = obj.geometry.attributes.color;
+        for (let i = 0; i < attr.count; i++) {
+          const lum = toGrayscaleLuminance(attr.getX(i), attr.getY(i), attr.getZ(i));
+          attr.setXYZ(i, lum, lum, lum);
+        }
+        attr.needsUpdate = true;
+      }
+
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach(function (mat) {
+        if (!mat) return;
+        if (mat.color) {
+          const lum = toGrayscaleLuminance(mat.color.r, mat.color.g, mat.color.b);
+          mat.color.setRGB(lum, lum, lum);
+        }
+        if (mat.emissive) {
+          const elum = toGrayscaleLuminance(mat.emissive.r, mat.emissive.g, mat.emissive.b);
+          mat.emissive.setRGB(elum, elum, elum);
+        }
+        mat.needsUpdate = true;
+      });
+    });
+  }
 
   // ---------------------------------------------------------------------------
-  // Colliders
-  // ---------------------------------------------------------------------------
-  const poleColliders = []; // { x, z, radius }
-  const boxColliders = [];  // { minX, maxX, minZ, maxZ, activeFn? }
-
-  boxColliders.push({
-    minX: LIFT_X - 1.15,
-    maxX: LIFT_X + 1.15,
-    minZ: LIFT_Z - 0.34,
-    maxZ: LIFT_Z + 0.34,
-    isBench: true
-  });
-
-  // ---------------------------------------------------------------------------
-  // Standing NPC (Outside the descending ground unit, remains on main plain)
+  // Bench & Standing NPC (Loaded from local GLBs)
   // ---------------------------------------------------------------------------
   const NPC_X = -2.8;
   const NPC_Z = -148.0;
@@ -510,72 +490,193 @@
   npcGroup.position.set(NPC_X, 0, NPC_Z);
   scene.add(npcGroup);
 
-  const npcHeadGroup = new THREE.Group();
-  npcHeadGroup.position.set(0, 1.56, 0);
-  npcGroup.add(npcHeadGroup);
+  let npcMixer = null;
 
-  const npcBodyGroup = new THREE.Group();
-  npcGroup.add(npcBodyGroup);
+  const gltfLoader =
+    typeof THREE.GLTFLoader === "function" ? new THREE.GLTFLoader() : null;
 
-  (function buildNpc() {
-    const coatMat = new THREE.MeshStandardMaterial({
-      color: 0x252529,
-      roughness: 0.88,
-      metalness: 0.08
+  if (gltfLoader) {
+    gltfLoader.load(
+      "assets/models/station-bench-5f56b4/station-bench-5f56b4.glb",
+      function (gltf) {
+        const benchModel = gltf.scene;
+        benchModel.scale.setScalar(1.32);
+        convertModelToMonochrome(benchModel);
+        liftGroup.add(benchModel);
+      },
+      undefined,
+      function (err) {
+        console.warn("Bench GLB load failed:", err);
+      }
+    );
+
+    gltfLoader.load(
+      "assets/models/tai-chi-elder-base/tai-chi-elder-base.glb",
+      function (gltf) {
+        const npcModel = gltf.scene;
+        npcModel.scale.setScalar(1.06);
+        convertModelToMonochrome(npcModel);
+        npcGroup.add(npcModel);
+
+        if (gltf.animations && gltf.animations.length > 0) {
+          npcMixer = new THREE.AnimationMixer(npcModel);
+          const idleClip =
+            THREE.AnimationClip.findByName(gltf.animations, "Idle") ||
+            gltf.animations[0];
+          if (idleClip) {
+            npcMixer.clipAction(idleClip).play();
+          }
+        }
+      },
+      undefined,
+      function (err) {
+        console.warn("NPC GLB load failed:", err);
+      }
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Underground 3D Wall Elevator Button Panel (Facing Seated Player on South Wall)
+  // ---------------------------------------------------------------------------
+  const LIFT_TARGET_Y = -7.6;
+  const SEAT_EYE_HEIGHT = 1.24;
+  const wallPanelGroup = new THREE.Group();
+  wallPanelGroup.position.set(LIFT_X, LIFT_TARGET_Y + 1.32, HOLE_MAX_Z - 0.05);
+  wallPanelGroup.visible = false;
+  scene.add(wallPanelGroup);
+
+  const wallButtonMeshes = [];
+
+  function drawWallButtonCanvas(canvasEl, floor, isHovered) {
+    const ctx = canvasEl.getContext("2d");
+    const w = canvasEl.width;
+    const h = canvasEl.height;
+
+    ctx.fillStyle = isHovered ? "#2a2a2f" : "#141417";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = isHovered ? "#ffffff" : "rgba(255, 255, 255, 0.34)";
+    ctx.lineWidth = isHovered ? 4 : 2;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+
+    // Indicator circle
+    ctx.beginPath();
+    ctx.arc(46, h / 2, 13, 0, Math.PI * 2);
+    if (isHovered && floor.action !== "locked") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+    } else {
+      ctx.strokeStyle =
+        floor.action === "locked" ? "rgba(255, 255, 255, 0.32)" : "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Floor code
+    ctx.fillStyle =
+      floor.action === "locked" ? "rgba(242, 242, 242, 0.45)" : "#f5f5f7";
+    ctx.font = "600 32px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    ctx.fillText(floor.code || "--", 82, h / 2 + 1);
+
+    // Floor label in active language
+    const label = floor[currentLang] || floor.ch || floor.en || "";
+    ctx.font = "500 30px -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif";
+    ctx.fillText(label, 162, h / 2 + 1);
+  }
+
+  function buildWallElevatorPanel() {
+    while (wallPanelGroup.children.length > 0) {
+      wallPanelGroup.remove(wallPanelGroup.children[0]);
+    }
+    wallButtonMeshes.length = 0;
+
+    const floors =
+      Array.isArray(window.ELEVATOR_FLOORS) && window.ELEVATOR_FLOORS.length > 0
+        ? window.ELEVATOR_FLOORS
+        : [{ code: "00", ch: "回到地面", en: "SURFACE", action: "surface" }];
+
+    const btnW = 0.98;
+    const btnH = 0.24;
+    const btnStep = 0.32;
+    const panelH = Math.max(0.55, floors.length * btnStep + 0.26);
+
+    const backing = new THREE.Mesh(
+      new THREE.BoxGeometry(1.18, panelH, 0.05),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f0f11,
+        roughness: 0.7,
+        metalness: 0.35
+      })
+    );
+    wallPanelGroup.add(backing);
+
+    const sideMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1e,
+      roughness: 0.65,
+      metalness: 0.35
     });
-    const darkMat = new THREE.MeshStandardMaterial({
-      color: 0x131315,
-      roughness: 0.8,
-      metalness: 0.15
+
+    const startY = ((floors.length - 1) * btnStep) / 2;
+    floors.forEach(function (floor, idx) {
+      const btnCanvas = document.createElement("canvas");
+      btnCanvas.width = 512;
+      btnCanvas.height = 128;
+      drawWallButtonCanvas(btnCanvas, floor, false);
+
+      const faceTex = new THREE.CanvasTexture(btnCanvas);
+      faceTex.encoding = THREE.sRGBEncoding;
+
+      const faceMat = new THREE.MeshStandardMaterial({
+        map: faceTex,
+        emissive: 0xffffff,
+        emissiveMap: faceTex,
+        emissiveIntensity: 0.55,
+        roughness: 0.5,
+        metalness: 0.1
+      });
+
+      // Front face is -Z (index 5 in BoxGeometry material array)
+      const btnMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(btnW, btnH, 0.055),
+        [sideMat, sideMat, sideMat, sideMat, sideMat, faceMat]
+      );
+      btnMesh.position.set(0, startY - idx * btnStep, -0.04);
+      btnMesh.userData = {
+        floor: floor,
+        canvas: btnCanvas,
+        texture: faceTex,
+        faceMat: faceMat,
+        hovered: false,
+        flashTimer: 0
+      };
+
+      wallPanelGroup.add(btnMesh);
+      wallButtonMeshes.push(btnMesh);
     });
-    const paleMat = new THREE.MeshStandardMaterial({
-      color: 0xb8b8be,
-      roughness: 0.72,
-      metalness: 0.05
-    });
+  }
+  buildWallElevatorPanel();
 
-    // Legs / boots
-    [-0.1, 0.1].forEach(function (lx) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.76, 10), darkMat);
-      leg.position.set(lx, 0.38, 0);
-      leg.castShadow = true;
-      npcBodyGroup.add(leg);
-    });
+  // ---------------------------------------------------------------------------
+  // Colliders
+  // ---------------------------------------------------------------------------
+  const poleColliders = [];
+  const boxColliders = [];
 
-    // Long monochrome coat torso
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.88, 12), coatMat);
-    torso.position.set(0, 1.04, 0);
-    torso.castShadow = true;
-    torso.receiveShadow = true;
-    npcBodyGroup.add(torso);
-
-    // Subtle pale collar
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.09, 12), paleMat);
-    collar.position.set(0, 1.46, 0);
-    npcBodyGroup.add(collar);
-
-    // Arms hanging calmly at sides
-    [-0.24, 0.24].forEach(function (ax) {
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.62, 8), coatMat);
-      arm.position.set(ax, 1.12, 0);
-      arm.rotation.z = ax < 0 ? 0.06 : -0.06;
-      arm.castShadow = true;
-      npcBodyGroup.add(arm);
-    });
-
-    // Head
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 14), paleMat);
-    head.position.set(0, 0.08, 0);
-    head.castShadow = true;
-    npcHeadGroup.add(head);
-  })();
+  boxColliders.push({
+    minX: LIFT_X - 1.05,
+    maxX: LIFT_X + 1.05,
+    minZ: LIFT_Z - 0.5,
+    maxZ: LIFT_Z + 0.5,
+    isBench: true
+  });
 
   poleColliders.push({ x: NPC_X, z: NPC_Z, radius: 0.5 });
 
   // ---------------------------------------------------------------------------
   // Minimalist Streetlamps
   // ---------------------------------------------------------------------------
-  const lampHeads = []; // { x, y, z }
+  const lampHeads = [];
   const poleMat = new THREE.MeshStandardMaterial({
     color: 0x1a1a1c,
     roughness: 0.6,
@@ -671,17 +772,15 @@
     poleColliders.push({ x: x, z: z, radius: 0.42 });
   }
 
-  // Sparse central avenue of streetlamps stretching out onto the plain
   const avenueZ = [-10, -44, -78, -112, -146];
   avenueZ.forEach(function (z) {
     addStreetLamp(-13, z, 0);
     addStreetLamp(13, z, Math.PI);
   });
 
-  // End sentinel lamp shining onto the NPC & bench area
+  // End sentinel lamp lighting the NPC & bench area
   addStreetLamp(0, -155.5, -Math.PI / 2);
 
-  // Solitary outlier streetlamps on the wider plain
   [
     { x: -46, z: -32, a: -Math.PI * 0.25 },
     { x: 48, z: -58, a: Math.PI * 0.75 },
@@ -823,10 +922,34 @@
   buildSkyline();
 
   // ---------------------------------------------------------------------------
-  // Dialogue & Elevator Menu Rendering
+  // World-Space Projection & NPC Dialogue Pool Polling
   // ---------------------------------------------------------------------------
+  const projVec = new THREE.Vector3();
+
+  function projectToScreen(wx, wy, wz) {
+    projVec.set(wx, wy, wz);
+    projVec.project(camera);
+    if (projVec.z < -1 || projVec.z > 1) {
+      return { visible: false, x: 0, y: 0 };
+    }
+    const sx = (projVec.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-projVec.y * 0.5 + 0.5) * window.innerHeight;
+    const inView =
+      sx >= -60 &&
+      sx <= window.innerWidth + 60 &&
+      sy >= -60 &&
+      sy <= window.innerHeight + 60;
+    return { visible: inView, x: sx, y: sy };
+  }
+
   let activeDialogueEntry = null;
-  let lastDialogueIndex = -1;
+  let dialogueIndex = -1;
+
+  function getDialoguePool() {
+    return Array.isArray(window.NPC_DIALOGUE_POOL) && window.NPC_DIALOGUE_POOL.length > 0
+      ? window.NPC_DIALOGUE_POOL
+      : [{ ch: "……", en: "..." }];
+  }
 
   function resolveDialogueText(entry) {
     if (!entry) return "";
@@ -835,21 +958,19 @@
   }
 
   function openNpcDialogue() {
-    const pool = Array.isArray(window.NPC_DIALOGUE_POOL) && window.NPC_DIALOGUE_POOL.length > 0
-      ? window.NPC_DIALOGUE_POOL
-      : [{ ch: "……", en: "..." }];
-
-    let idx = Math.floor(Math.random() * pool.length);
-    if (pool.length > 1 && idx === lastDialogueIndex) {
-      idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
-    }
-    lastDialogueIndex = idx;
-    activeDialogueEntry = pool[idx];
-
-    dialogueSpeakerEl.textContent = t("speaker");
+    const pool = getDialoguePool();
+    dialogueIndex = Math.floor(Math.random() * pool.length);
+    activeDialogueEntry = pool[dialogueIndex];
     dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
-    dialogueHintEl.textContent = t("dialogueClose");
-    dialogueBoxEl.hidden = false;
+    updateWorldAnchoredOverlays();
+  }
+
+  function advanceNpcDialogue() {
+    if (!activeDialogueEntry) return;
+    const pool = getDialoguePool();
+    dialogueIndex = (dialogueIndex + 1) % pool.length;
+    activeDialogueEntry = pool[dialogueIndex];
+    dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
   }
 
   function closeNpcDialogue() {
@@ -857,56 +978,21 @@
     dialogueBoxEl.hidden = true;
   }
 
-  function renderElevatorMenu() {
-    const floors = Array.isArray(window.ELEVATOR_FLOORS) && window.ELEVATOR_FLOORS.length > 0
-      ? window.ELEVATOR_FLOORS
-      : [{ code: "00", ch: "回到平原", en: "RETURN TO PLAIN", action: "surface" }];
+  dialogueBoxEl.addEventListener("mousedown", function (e) {
+    e.stopPropagation();
+  });
 
-    elevatorTitleEl.textContent = t("elevatorTitle");
-    elevatorStatusEl.textContent = t("elevatorStatus");
-    elevatorNoteEl.textContent = "";
-    elevatorButtonsEl.innerHTML = "";
-
-    floors.forEach(function (floor) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "elevator-btn" + (floor.action === "locked" ? " is-locked" : "");
-
-      const lamp = document.createElement("span");
-      lamp.className = "elevator-lamp";
-
-      const code = document.createElement("span");
-      code.className = "elevator-code";
-      code.textContent = floor.code || "--";
-
-      const label = document.createElement("span");
-      label.className = "elevator-label";
-      label.textContent = floor[currentLang] || floor.ch || floor.en || "";
-
-      btn.appendChild(lamp);
-      btn.appendChild(code);
-      btn.appendChild(label);
-
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        if (floor.action === "surface") {
-          startAscendingToSurface();
-        } else if (floor.action === "navigate" && floor.url) {
-          window.location.href = floor.url;
-        } else {
-          elevatorNoteEl.textContent = t("lockedNote");
-        }
-      });
-
-      elevatorButtonsEl.appendChild(btn);
-    });
-  }
+  dialogueBoxEl.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (activeDialogueEntry) {
+      advanceNpcDialogue();
+    }
+  });
 
   // ---------------------------------------------------------------------------
-  // First-Person Player & Bench/Lift State
+  // First-Person Player & State Machine
   // ---------------------------------------------------------------------------
   const EYE_HEIGHT = 1.7;
-  const SEAT_EYE_HEIGHT = 1.18;
   const PLAYER_RADIUS = 0.45;
   const WORLD_BOUND = 350;
   const WALK_SPEED = 8.5;
@@ -915,7 +1001,6 @@
   const GRAVITY = 24.0;
   const MOUSE_SENSITIVITY = 0.0021;
   const MAX_PITCH = (85 * Math.PI) / 180;
-  const LIFT_TARGET_Y = -7.6;
   const LIFT_SPEED = 1.7;
 
   const player = {
@@ -931,18 +1016,26 @@
     walkPhase: 0
   };
 
-  // mode: "explore" | "seated" | "elevator_menu" | "ascending"
+  // mode: "explore" | "seated" | "closing_ceiling" | "elevator_bottom" | "opening_ceiling" | "ascending"
   let mode = "explore";
   let sitElapsed = 0;
   let liftY = 0;
+  let ceilingProgress = 0;
+  let chamberLightLevel = 0;
   let nearbyTarget = null; // "npc" | "bench" | null
+  let hoveredButton = null;
   let seatStartPos = { x: 0, y: EYE_HEIGHT, z: 0, yaw: 0, pitch: 0 };
 
   const keys = Object.create(null);
   let isLocked = false;
   let isDragging = false;
+  let didDragSinceDown = false;
   let lastPointerX = 0;
   let lastPointerY = 0;
+  let pointerNdcX = 0;
+  let pointerNdcY = 0;
+
+  const raycaster = new THREE.Raycaster();
 
   function syncCamera(bobOffset) {
     camera.position.set(player.x, player.y + bobOffset, player.z);
@@ -951,6 +1044,14 @@
   }
   syncCamera(0);
   updateLampLights(player.x, player.z);
+
+  function refreshWallButtonLabels() {
+    wallButtonMeshes.forEach(function (mesh) {
+      const ud = mesh.userData;
+      drawWallButtonCanvas(ud.canvas, ud.floor, ud.hovered);
+      ud.texture.needsUpdate = true;
+    });
+  }
 
   function refreshLanguageUI() {
     document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
@@ -964,14 +1065,9 @@
       hudLockState.textContent = isLocked ? t("lockOn") : t("lockOff");
     }
     if (activeDialogueEntry) {
-      dialogueSpeakerEl.textContent = t("speaker");
       dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
-      dialogueHintEl.textContent = t("dialogueClose");
     }
-    if (mode === "elevator_menu") {
-      renderElevatorMenu();
-    }
-    updateInteractionPrompt();
+    refreshWallButtonLabels();
   }
 
   if (langToggleBtn) {
@@ -998,7 +1094,6 @@
   refreshLanguageUI();
 
   function requestLock() {
-    if (mode === "elevator_menu") return;
     if (!canvas.requestPointerLock) return;
     try {
       const maybePromise = canvas.requestPointerLock();
@@ -1010,13 +1105,35 @@
     }
   }
 
-  canvas.addEventListener("mousedown", function (e) {
-    if (mode === "elevator_menu") return;
-    if (!isLocked && e.button === 0) {
-      isDragging = true;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
+  function triggerWallButton(btnMesh) {
+    if (!btnMesh || !btnMesh.userData || !btnMesh.userData.floor) return;
+    const floor = btnMesh.userData.floor;
+    if (floor.action === "surface") {
+      startOpeningCeilingToAscend();
+    } else if (floor.action === "navigate" && floor.url) {
+      window.location.href = floor.url;
+    } else {
+      btnMesh.userData.flashTimer = 0.25;
     }
+  }
+
+  canvas.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+
+    // While locked, left-click interacts with dialogue or aimed wall button
+    if (isLocked) {
+      if (activeDialogueEntry) {
+        advanceNpcDialogue();
+      } else if (mode === "elevator_bottom" && hoveredButton) {
+        triggerWallButton(hoveredButton);
+      }
+      return;
+    }
+
+    didDragSinceDown = false;
+    isDragging = true;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
   });
 
   window.addEventListener("mouseup", function () {
@@ -1024,7 +1141,19 @@
   });
 
   canvas.addEventListener("click", function () {
-    if (!isLocked && mode !== "elevator_menu") {
+    if (isLocked) return;
+
+    if (activeDialogueEntry && !didDragSinceDown) {
+      advanceNpcDialogue();
+      return;
+    }
+
+    if (mode === "elevator_bottom" && hoveredButton && !didDragSinceDown) {
+      triggerWallButton(hoveredButton);
+      return;
+    }
+
+    if (!didDragSinceDown) {
       requestLock();
     }
   });
@@ -1036,7 +1165,9 @@
   });
 
   document.addEventListener("mousemove", function (e) {
-    if (mode === "elevator_menu") return;
+    pointerNdcX = (e.clientX / window.innerWidth) * 2 - 1;
+    pointerNdcY = -(e.clientY / window.innerHeight) * 2 + 1;
+
     let dx = 0;
     let dy = 0;
 
@@ -1047,6 +1178,9 @@
     } else if (isDragging) {
       dx = e.clientX - lastPointerX;
       dy = e.clientY - lastPointerY;
+      if (Math.hypot(dx, dy) > 2) {
+        didDragSinceDown = true;
+      }
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
     } else {
@@ -1056,8 +1190,8 @@
     player.yaw -= dx * MOUSE_SENSITIVITY;
     player.pitch -= dy * MOUSE_SENSITIVITY;
 
-    if (mode === "seated" || mode === "ascending") {
-      // Allow looking around while seated on the bench, centered on forward (+Z / 180deg or -Z)
+    if (mode !== "explore") {
+      // Seated / underground camera clamp around forward (+Z / PI)
       const baseYaw = Math.PI;
       let rel = player.yaw - baseYaw;
       while (rel > Math.PI) rel -= Math.PI * 2;
@@ -1088,12 +1222,21 @@
     interactPromptEl.hidden = true;
   }
 
-  function startAscendingToSurface() {
-    elevatorMenuEl.hidden = true;
-    mode = "ascending";
+  function startOpeningCeilingToAscend() {
+    hoveredButton = null;
+    if (crosshair) crosshair.classList.remove("aiming");
+    wallPanelGroup.visible = false;
+    mode = "opening_ceiling";
   }
 
   function handleInteractKey() {
+    if (mode === "elevator_bottom") {
+      if (hoveredButton) {
+        triggerWallButton(hoveredButton);
+      }
+      return;
+    }
+
     if (mode !== "explore") return;
 
     if (activeDialogueEntry) {
@@ -1177,6 +1320,7 @@
 
     for (let i = 0; i < boxColliders.length; i++) {
       const b = boxColliders[i];
+      if (b.isBench && liftY < -0.5) continue;
       const closestX = Math.max(b.minX, Math.min(player.x, b.maxX));
       const closestZ = Math.max(b.minZ, Math.min(player.z, b.maxZ));
       const dx = player.x - closestX;
@@ -1196,52 +1340,120 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Proximity Detection & NPC Idle Animation
+  // World-Space Prompts & NPC Animation
   // ---------------------------------------------------------------------------
-  function updateInteractionPrompt() {
-    if (mode !== "explore" || activeDialogueEntry) {
-      interactPromptEl.hidden = true;
+  function updateNearbyTarget() {
+    if (mode !== "explore") {
+      nearbyTarget = null;
       return;
     }
-
     const distNpc = Math.hypot(player.x - NPC_X, player.z - NPC_Z);
     const distBench = Math.hypot(player.x - LIFT_X, player.z - LIFT_Z);
 
-    let target = null;
     if (distNpc <= 3.6 && distBench <= 3.8) {
-      target = distNpc <= distBench ? "npc" : "bench";
+      nearbyTarget = distNpc <= distBench ? "npc" : "bench";
     } else if (distNpc <= 3.6) {
-      target = "npc";
+      nearbyTarget = "npc";
     } else if (distBench <= 3.8) {
-      target = "bench";
-    }
-
-    nearbyTarget = target;
-    if (target === "npc") {
-      interactLabelEl.textContent = t("talk");
-      interactPromptEl.hidden = false;
-    } else if (target === "bench") {
-      interactLabelEl.textContent = t("sit");
-      interactPromptEl.hidden = false;
+      nearbyTarget = "bench";
     } else {
-      interactPromptEl.hidden = true;
+      nearbyTarget = null;
     }
   }
 
-  function updateNpcAnimation(timeSec, dt) {
-    npcBodyGroup.position.y = Math.sin(timeSec * 1.7) * 0.008;
+  function updateWorldAnchoredOverlays() {
+    if (mode === "explore" && !activeDialogueEntry && nearbyTarget) {
+      const anchor =
+        nearbyTarget === "npc"
+          ? projectToScreen(NPC_X + 0.24, 1.88, NPC_Z)
+          : projectToScreen(LIFT_X, 1.38, LIFT_Z);
 
+      if (anchor.visible) {
+        interactPromptEl.style.left = anchor.x.toFixed(1) + "px";
+        interactPromptEl.style.top = anchor.y.toFixed(1) + "px";
+        interactPromptEl.hidden = false;
+      } else {
+        interactPromptEl.hidden = true;
+      }
+    } else {
+      interactPromptEl.hidden = true;
+    }
+
+    if (mode === "explore" && activeDialogueEntry) {
+      const anchor = projectToScreen(NPC_X + 0.55, 1.54, NPC_Z);
+      if (anchor.visible) {
+        dialogueBoxEl.style.left = anchor.x.toFixed(1) + "px";
+        dialogueBoxEl.style.top = anchor.y.toFixed(1) + "px";
+        dialogueBoxEl.hidden = false;
+      } else {
+        dialogueBoxEl.hidden = true;
+      }
+    } else {
+      dialogueBoxEl.hidden = true;
+    }
+  }
+
+  function updateNpcAnimation(dt) {
+    if (npcMixer) {
+      npcMixer.update(dt);
+    }
     const dx = player.x - NPC_X;
     const dz = player.z - NPC_Z;
     const dist = Math.hypot(dx, dz);
 
-    // Subtly turn head toward player when nearby
-    let targetHeadYaw = 0;
+    let targetYaw = 0;
     if (dist < 10 && dist > 0.2) {
-      const worldAngle = Math.atan2(dx, dz);
-      targetHeadYaw = Math.max(-0.8, Math.min(0.8, worldAngle));
+      targetYaw = Math.max(-0.85, Math.min(0.85, Math.atan2(dx, dz)));
     }
-    npcHeadGroup.rotation.y += (targetHeadYaw - npcHeadGroup.rotation.y) * Math.min(1, dt * 4.5);
+    npcGroup.rotation.y += (targetYaw - npcGroup.rotation.y) * Math.min(1, dt * 3.5);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3D Wall Button Crosshair Raycasting
+  // ---------------------------------------------------------------------------
+  function updateWallButtonAiming(dt) {
+    let hitBtn = null;
+
+    if (mode === "elevator_bottom" && wallPanelGroup.visible) {
+      raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+      let hits = raycaster.intersectObjects(wallButtonMeshes, false);
+
+      if (hits.length === 0 && !isLocked) {
+        raycaster.setFromCamera({ x: pointerNdcX, y: pointerNdcY }, camera);
+        hits = raycaster.intersectObjects(wallButtonMeshes, false);
+      }
+
+      if (hits.length > 0) {
+        hitBtn = hits[0].object;
+      }
+    }
+
+    hoveredButton = hitBtn;
+    if (crosshair) {
+      crosshair.classList.toggle("aiming", Boolean(hitBtn));
+    }
+
+    wallButtonMeshes.forEach(function (mesh) {
+      const ud = mesh.userData;
+      const isHovered = mesh === hitBtn;
+      if (ud.flashTimer > 0) {
+        ud.flashTimer = Math.max(0, ud.flashTimer - dt);
+      }
+
+      if (ud.hovered !== isHovered) {
+        ud.hovered = isHovered;
+        drawWallButtonCanvas(ud.canvas, ud.floor, isHovered);
+        ud.texture.needsUpdate = true;
+      }
+
+      const targetEmissive =
+        ud.flashTimer > 0 ? 1.35 : isHovered ? 1.05 : 0.52;
+      ud.faceMat.emissiveIntensity +=
+        (targetEmissive - ud.faceMat.emissiveIntensity) * Math.min(1, dt * 12);
+
+      const targetZ = isHovered ? -0.055 : -0.04;
+      mesh.position.z += (targetZ - mesh.position.z) * Math.min(1, dt * 14);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -1312,20 +1524,20 @@
     let bobOffset = 0;
     if (player.grounded && horizSpeed > 0.4) {
       player.walkPhase += dt * (horizSpeed * 1.15);
-      bobOffset = Math.sin(player.walkPhase) * 0.032 * Math.min(1, horizSpeed / WALK_SPEED);
+      bobOffset =
+        Math.sin(player.walkPhase) * 0.032 * Math.min(1, horizSpeed / WALK_SPEED);
     }
 
     syncCamera(bobOffset);
-    updateInteractionPrompt();
+    updateNearbyTarget();
   }
 
   function updateSeated(dt) {
     sitElapsed += dt;
 
-    // Smoothly settle onto the bench seat over the first 0.55s
     const seatX = LIFT_X;
     const seatZ = LIFT_Z + 0.08;
-    const seatTargetYaw = Math.PI; // Facing +Z back down the lit avenue
+    const seatTargetYaw = Math.PI;
     const seatTargetPitch = 0.04;
 
     if (sitElapsed < 0.65) {
@@ -1335,16 +1547,17 @@
       player.z = seatStartPos.z + (seatZ - seatStartPos.z) * ease;
       player.y = seatStartPos.y + (SEAT_EYE_HEIGHT - seatStartPos.y) * ease;
       player.yaw = lerpAngle(seatStartPos.yaw, seatTargetYaw, ease);
-      player.pitch = seatStartPos.pitch + (seatTargetPitch - seatStartPos.pitch) * ease;
+      player.pitch =
+        seatStartPos.pitch + (seatTargetPitch - seatStartPos.pitch) * ease;
     } else {
       player.x = seatX;
       player.z = seatZ;
     }
 
-    // Wait 1.0s after sitting, then slowly lower the ground unit (carrying the bench, not the NPC)
+    // Wait 1.0s after sitting, then slowly lower ground unit (with bench, without NPC)
     if (sitElapsed >= 1.0) {
       const remaining = Math.abs(LIFT_TARGET_Y - liftY);
-      const easeFactor = Math.min(1, Math.max(0.25, remaining / 1.5));
+      const easeFactor = Math.min(1, Math.max(0.28, remaining / 1.5));
       const rampIn = Math.min(1, (sitElapsed - 1.0) / 0.6);
       liftY -= LIFT_SPEED * easeFactor * rampIn * dt;
 
@@ -1353,13 +1566,7 @@
         liftGroup.position.y = liftY;
         player.y = liftY + SEAT_EYE_HEIGHT;
         syncCamera(0);
-
-        mode = "elevator_menu";
-        if (document.pointerLockElement === canvas && document.exitPointerLock) {
-          document.exitPointerLock();
-        }
-        renderElevatorMenu();
-        elevatorMenuEl.hidden = false;
+        mode = "closing_ceiling";
         return;
       }
     }
@@ -1367,6 +1574,38 @@
     liftGroup.position.y = liftY;
     if (sitElapsed >= 0.65) {
       player.y = liftY + SEAT_EYE_HEIGHT;
+    }
+    syncCamera(0);
+  }
+
+  function updateClosingCeiling(dt) {
+    ceilingProgress = Math.min(1, ceilingProgress + dt * 1.25);
+    setCeilingProgress(ceilingProgress);
+
+    if (ceilingProgress >= 1) {
+      wallPanelGroup.visible = true;
+      mode = "elevator_bottom";
+    }
+    syncCamera(0);
+  }
+
+  function updateElevatorBottom(dt) {
+    chamberLightLevel = Math.min(1, chamberLightLevel + dt * 1.6);
+    chamberLight.intensity = chamberLightLevel * 2.4;
+    wallPanelLight.intensity = chamberLightLevel * 1.15;
+    syncCamera(0);
+  }
+
+  function updateOpeningCeiling(dt) {
+    chamberLightLevel = Math.max(0, chamberLightLevel - dt * 2.4);
+    chamberLight.intensity = chamberLightLevel * 2.4;
+    wallPanelLight.intensity = chamberLightLevel * 1.15;
+
+    ceilingProgress = Math.max(0, ceilingProgress - dt * 1.45);
+    setCeilingProgress(ceilingProgress);
+
+    if (ceilingProgress <= 0) {
+      mode = "ascending";
     }
     syncCamera(0);
   }
@@ -1385,7 +1624,7 @@
       player.grounded = true;
       mode = "explore";
       syncCamera(0);
-      updateInteractionPrompt();
+      updateNearbyTarget();
       return;
     }
 
@@ -1403,12 +1642,20 @@
       updateExplore(dt);
     } else if (mode === "seated") {
       updateSeated(dt);
+    } else if (mode === "closing_ceiling") {
+      updateClosingCeiling(dt);
+    } else if (mode === "elevator_bottom") {
+      updateElevatorBottom(dt);
+    } else if (mode === "opening_ceiling") {
+      updateOpeningCeiling(dt);
     } else if (mode === "ascending") {
       updateAscending(dt);
     }
 
-    updateNpcAnimation(now / 1000, dt);
+    updateNpcAnimation(dt);
     updateLampLights(player.x, player.z);
+    updateWallButtonAiming(dt);
+    updateWorldAnchoredOverlays();
 
     if (hudCoords) {
       hudCoords.textContent =

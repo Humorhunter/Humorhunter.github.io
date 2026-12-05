@@ -1,27 +1,28 @@
 // ============================================================================
 // 电梯菜单楼层配置（用于长椅沉降后的行动转移拓展）
+// 最上方第一项固定为返回地面；可继续向下追加楼层按钮。
 // action:
-//   "surface"  -> 升回地面平原
+//   "surface"  -> 打开头顶地面并升回平原
 //   "navigate" -> 跳转到 url（后续拓展用）
 //   "locked"   -> 暂未开放的占位楼层
 // ============================================================================
 window.ELEVATOR_FLOORS = [
   {
     code: "00",
-    ch: "回到平原",
-    en: "RETURN TO PLAIN",
+    ch: "回到地面",
+    en: "SURFACE",
     action: "surface"
   },
   {
     code: "B1",
-    ch: "未知层 · 待拓展",
-    en: "SECTOR B1 · PENDING",
+    ch: "未知层",
+    en: "SECTOR B1",
     action: "locked"
   },
   {
     code: "B2",
-    ch: "深层 · 待拓展",
-    en: "SECTOR B2 · PENDING",
+    ch: "深层",
+    en: "SECTOR B2",
     action: "locked"
   }
 ];
