@@ -122,15 +122,15 @@ body {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  height: 26px;
+  height: 30px;
 }
 
 .audio-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   background: rgba(14, 14, 16, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -171,6 +171,7 @@ body {
   display: flex;
   align-items: center;
   width: 0;
+  height: 28px;
   opacity: 0;
   overflow: hidden;
   padding-left: 0;
@@ -179,7 +180,7 @@ body {
 
 .audio-control:hover .volume-drawer,
 .audio-control:focus-within .volume-drawer {
-  width: 84px;
+  width: 112px;
   opacity: 1;
   padding-left: 10px;
 }
@@ -187,9 +188,10 @@ body {
 .volume-slider {
   -webkit-appearance: none;
   appearance: none;
-  width: 74px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.26);
+  width: 100px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   outline: none;
   cursor: pointer;
 }
@@ -198,25 +200,24 @@ body {
   -webkit-appearance: none;
   appearance: none;
   width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  height: 16px;
   background: #f2f2f2;
-  border: 1px solid rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.7);
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease;
 }
 
 .volume-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
+  transform: scale(1.1);
   background: #ffffff;
 }
 
 .volume-slider::-moz-range-thumb {
   width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  height: 16px;
+  border-radius: 0;
   background: #f2f2f2;
-  border: 1px solid rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.7);
   cursor: pointer;
 }
 

@@ -2,7 +2,10 @@
   "use strict";
 
   const BGM_SRC = "assets/sounds/background.mp4";
-  const BGM_BASE_VOL = 0.6;
+  const SFX_ATTENUATION_DB = -80;
+  const SFX_ATTENUATION_GAIN = Math.pow(10, SFX_ATTENUATION_DB / 20); // 0.0001
+  const VOL_MIN_DB = -50;
+  const VOL_MAX_DB = 8;
 
   const audioControlEl = document.getElementById("audio-control");
   const audioToggleBtn = document.getElementById("audio-toggle");
@@ -18,6 +21,9 @@
 
   let ctx = null;
   let masterGain = null;
+  let sfxGain = null;
+  let bgmGain = null;
+  let bgmRoutedThroughWebAudio = false;
   let noiseBuffer = null;
 
   // ---------------------------------------------------------------------------
@@ -30,18 +36,25 @@
   bgm.volume = 0;
 
   let bgmShouldPlay = true;
-  let bgmCurrentVol = 0;
+  let bgmCurrentGain = 0;
   let userUnlocked = false;
   let humNodes = null;
   let humTargetGain = 0;
 
-  function getEffectiveLevel() {
-    return muted ? 0 : masterVolume;
+  function sliderToGain(norm) {
+    if (muted || norm <= 0) return 0;
+    const curved = Math.pow(Math.max(0, Math.min(1, norm)), 0.7);
+    const db = VOL_MIN_DB + (VOL_MAX_DB - VOL_MIN_DB) * curved;
+    return Math.pow(10, db / 20);
+  }
+
+  function getEffectiveGain() {
+    return sliderToGain(masterVolume);
   }
 
   function syncMasterGain() {
     if (masterGain && ctx) {
-      masterGain.gain.setTargetAtTime(getEffectiveLevel(), ctx.currentTime, 0.03);
+      masterGain.gain.setTargetAtTime(getEffectiveGain(), ctx.currentTime, 0.03);
     }
   }
 
@@ -60,9 +73,29 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
+
       masterGain = ctx.createGain();
-      masterGain.gain.value = getEffectiveLevel();
+      masterGain.gain.value = getEffectiveGain();
       masterGain.connect(ctx.destination);
+
+      // Attenuate all procedural system/interaction SFX by -80 dB
+      sfxGain = ctx.createGain();
+      sfxGain.gain.value = SFX_ATTENUATION_GAIN;
+      sfxGain.connect(masterGain);
+
+      if (window.location.protocol !== "file:") {
+        try {
+          const mediaSrc = ctx.createMediaElementSource(bgm);
+          bgmGain = ctx.createGain();
+          bgmGain.gain.value = bgmCurrentGain;
+          mediaSrc.connect(bgmGain);
+          bgmGain.connect(masterGain);
+          bgm.volume = 1;
+          bgmRoutedThroughWebAudio = true;
+        } catch (err) {
+          bgmRoutedThroughWebAudio = false;
+        }
+      }
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(function () {});
@@ -165,15 +198,22 @@
   }
 
   function update(dt) {
-    const targetVol = bgmShouldPlay ? BGM_BASE_VOL * getEffectiveLevel() : 0;
-    const rate = targetVol > bgmCurrentVol ? 1.8 : 2.6;
-    bgmCurrentVol += (targetVol - bgmCurrentVol) * Math.min(1, dt * rate);
-    if (Math.abs(targetVol - bgmCurrentVol) < 0.004) {
-      bgmCurrentVol = targetVol;
+    const targetFactor = bgmShouldPlay && !muted && masterVolume > 0 ? 1 : 0;
+    const rate = targetFactor > bgmCurrentGain ? 1.8 : 2.6;
+    bgmCurrentGain += (targetFactor - bgmCurrentGain) * Math.min(1, dt * rate);
+    if (Math.abs(targetFactor - bgmCurrentGain) < 0.004) {
+      bgmCurrentGain = targetFactor;
     }
-    bgm.volume = Math.max(0, Math.min(1, bgmCurrentVol));
 
-    if (targetVol === 0 && bgmCurrentVol <= 0.005 && !bgm.paused) {
+    if (bgmRoutedThroughWebAudio && bgmGain && ctx) {
+      bgm.volume = 1;
+      bgmGain.gain.setTargetAtTime(bgmCurrentGain, ctx.currentTime, 0.03);
+    } else {
+      const elementVol = bgmCurrentGain * getEffectiveGain();
+      bgm.volume = Math.max(0, Math.min(1, elementVol));
+    }
+
+    if (targetFactor === 0 && bgmCurrentGain <= 0.005 && !bgm.paused) {
       bgm.pause();
     }
 
@@ -183,11 +223,11 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Procedural Sound Effects (Web Audio API routed through masterGain)
+  // Procedural Sound Effects (Web Audio API routed through -80dB sfxGain)
   // ---------------------------------------------------------------------------
   function playTone(freqStart, freqEnd, duration, gainPeak, type) {
     const c = ensureContext();
-    if (!c || !masterGain || c.state !== "running") return;
+    if (!c || !sfxGain || c.state !== "running") return;
 
     const now = c.currentTime;
     const osc = c.createOscillator();
@@ -203,14 +243,14 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
-    gain.connect(masterGain);
+    gain.connect(sfxGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
 
   function playFilteredNoise(filterType, freqStart, freqEnd, q, duration, gainPeak) {
     const c = ensureContext();
-    if (!c || !masterGain || c.state !== "running" || !noiseBuffer) return;
+    if (!c || !sfxGain || c.state !== "running" || !noiseBuffer) return;
 
     const now = c.currentTime;
     const src = c.createBufferSource();
@@ -232,7 +272,7 @@
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(masterGain);
+    gain.connect(sfxGain);
     src.start(now);
     src.stop(now + duration + 0.02);
   }
@@ -269,7 +309,7 @@
 
   function setElevatorHum(active) {
     const c = ensureContext();
-    if (!c || !masterGain) return;
+    if (!c || !sfxGain) return;
     if (active && !humNodes) {
       const osc1 = c.createOscillator();
       const osc2 = c.createOscillator();
@@ -289,7 +329,7 @@
       osc1.connect(filter);
       osc2.connect(filter);
       filter.connect(gain);
-      gain.connect(masterGain);
+      gain.connect(sfxGain);
 
       osc1.start();
       osc2.start();
@@ -335,6 +375,8 @@
     setVolume: setVolume,
     isMuted: function () { return muted; },
     getVolume: function () { return masterVolume; },
+    getEffectiveGain: getEffectiveGain,
+    getSfxAttenuationGain: function () { return SFX_ATTENUATION_GAIN; },
     playFootstep: playFootstep,
     playJump: playJump,
     playLand: playLand,
