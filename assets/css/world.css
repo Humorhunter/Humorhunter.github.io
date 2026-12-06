@@ -117,6 +117,109 @@ body {
   gap: 14px;
 }
 
+/* ---------- Minimal Top-Left Audio Control ---------- */
+.audio-control {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+}
+
+.audio-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: rgba(14, 14, 16, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.audio-toggle:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.audio-toggle svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.audio-toggle .icon-sound-off {
+  display: none;
+}
+
+.audio-control.is-muted .audio-toggle {
+  color: var(--text-dim);
+}
+
+.audio-control.is-muted .audio-toggle .icon-sound-on {
+  display: none;
+}
+
+.audio-control.is-muted .audio-toggle .icon-sound-off {
+  display: block;
+}
+
+.volume-drawer {
+  display: flex;
+  align-items: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding-left: 0;
+  transition: width 0.2s ease, opacity 0.18s ease, padding-left 0.2s ease;
+}
+
+.audio-control:hover .volume-drawer,
+.audio-control:focus-within .volume-drawer {
+  width: 84px;
+  opacity: 1;
+  padding-left: 10px;
+}
+
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 74px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.26);
+  outline: none;
+  cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  background: #ffffff;
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f2f2f2;
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
 .lang-toggle {
   pointer-events: auto;
   background: rgba(14, 14, 16, 0.42);

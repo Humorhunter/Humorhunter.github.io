@@ -2,9 +2,22 @@
   "use strict";
 
   const BGM_SRC = "assets/sounds/background.mp4";
-  const BGM_TARGET_VOL = 0.42;
+  const BGM_BASE_VOL = 0.6;
+
+  const audioControlEl = document.getElementById("audio-control");
+  const audioToggleBtn = document.getElementById("audio-toggle");
+  const volumeSliderEl = document.getElementById("volume-slider");
+
+  let savedVol = parseFloat(localStorage.getItem("hh_volume"));
+  if (Number.isNaN(savedVol) || savedVol < 0 || savedVol > 1) {
+    savedVol = 0.7;
+  }
+  let masterVolume = savedVol;
+  let lastNonZeroVolume = savedVol > 0 ? savedVol : 0.7;
+  let muted = localStorage.getItem("hh_muted") === "1" || masterVolume === 0;
 
   let ctx = null;
+  let masterGain = null;
   let noiseBuffer = null;
 
   // ---------------------------------------------------------------------------
@@ -18,16 +31,38 @@
 
   let bgmShouldPlay = true;
   let bgmCurrentVol = 0;
-  let bgmTargetVol = BGM_TARGET_VOL;
   let userUnlocked = false;
   let humNodes = null;
   let humTargetGain = 0;
+
+  function getEffectiveLevel() {
+    return muted ? 0 : masterVolume;
+  }
+
+  function syncMasterGain() {
+    if (masterGain && ctx) {
+      masterGain.gain.setTargetAtTime(getEffectiveLevel(), ctx.currentTime, 0.03);
+    }
+  }
+
+  function syncAudioUI() {
+    const isEffectivelyMuted = muted || masterVolume === 0;
+    if (audioControlEl) {
+      audioControlEl.classList.toggle("is-muted", isEffectivelyMuted);
+    }
+    if (volumeSliderEl) {
+      volumeSliderEl.value = String(Math.round((muted ? 0 : masterVolume) * 100));
+    }
+  }
 
   function ensureContext() {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
+      masterGain = ctx.createGain();
+      masterGain.gain.value = getEffectiveLevel();
+      masterGain.connect(ctx.destination);
     }
     if (ctx.state === "suspended") {
       ctx.resume().catch(function () {});
@@ -44,7 +79,7 @@
   }
 
   function tryPlayBgm() {
-    if (!bgmShouldPlay) return;
+    if (!bgmShouldPlay || muted || masterVolume === 0) return;
     if (bgm.paused) {
       const p = bgm.play();
       if (p && typeof p.catch === "function") {
@@ -63,27 +98,82 @@
     window.addEventListener(ev, unlockAudio, { passive: true });
   });
 
-  // Attempt playback immediately in case browser policy permits it
+  function setMuted(nextMuted) {
+    muted = Boolean(nextMuted);
+    if (!muted && masterVolume === 0) {
+      masterVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.7;
+      localStorage.setItem("hh_volume", String(masterVolume));
+    }
+    localStorage.setItem("hh_muted", muted ? "1" : "0");
+    syncMasterGain();
+    syncAudioUI();
+    if (!muted && bgmShouldPlay && userUnlocked) {
+      tryPlayBgm();
+    }
+  }
+
+  function setVolume(nextVolume) {
+    const clamped = Math.max(0, Math.min(1, Number(nextVolume) || 0));
+    masterVolume = clamped;
+    if (clamped > 0) {
+      lastNonZeroVolume = clamped;
+      muted = false;
+    } else {
+      muted = true;
+    }
+    localStorage.setItem("hh_volume", String(masterVolume));
+    localStorage.setItem("hh_muted", muted ? "1" : "0");
+    syncMasterGain();
+    syncAudioUI();
+    if (!muted && bgmShouldPlay && userUnlocked) {
+      tryPlayBgm();
+    }
+  }
+
+  if (audioControlEl) {
+    ["mousedown", "click", "pointerdown"].forEach(function (ev) {
+      audioControlEl.addEventListener(ev, function (e) {
+        e.stopPropagation();
+      });
+    });
+  }
+
+  if (audioToggleBtn) {
+    audioToggleBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      unlockAudio();
+      setMuted(!muted);
+    });
+  }
+
+  if (volumeSliderEl) {
+    volumeSliderEl.addEventListener("input", function (e) {
+      e.stopPropagation();
+      unlockAudio();
+      setVolume(Number(volumeSliderEl.value) / 100);
+    });
+  }
+
+  syncAudioUI();
   tryPlayBgm();
 
   function setSurfaceMode(onSurface) {
     bgmShouldPlay = Boolean(onSurface);
-    bgmTargetVol = bgmShouldPlay ? BGM_TARGET_VOL : 0;
     if (bgmShouldPlay && userUnlocked) {
       tryPlayBgm();
     }
   }
 
   function update(dt) {
-    // Smoothly fade BGM in on surface and out when seated/underground
-    const rate = bgmShouldPlay ? 1.4 : 2.2;
-    bgmCurrentVol += (bgmTargetVol - bgmCurrentVol) * Math.min(1, dt * rate);
-    if (Math.abs(bgmTargetVol - bgmCurrentVol) < 0.004) {
-      bgmCurrentVol = bgmTargetVol;
+    const targetVol = bgmShouldPlay ? BGM_BASE_VOL * getEffectiveLevel() : 0;
+    const rate = targetVol > bgmCurrentVol ? 1.8 : 2.6;
+    bgmCurrentVol += (targetVol - bgmCurrentVol) * Math.min(1, dt * rate);
+    if (Math.abs(targetVol - bgmCurrentVol) < 0.004) {
+      bgmCurrentVol = targetVol;
     }
     bgm.volume = Math.max(0, Math.min(1, bgmCurrentVol));
 
-    if (!bgmShouldPlay && bgmCurrentVol <= 0.005 && !bgm.paused) {
+    if (targetVol === 0 && bgmCurrentVol <= 0.005 && !bgm.paused) {
       bgm.pause();
     }
 
@@ -93,11 +183,11 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Procedural Sound Effects (Web Audio API)
+  // Procedural Sound Effects (Web Audio API routed through masterGain)
   // ---------------------------------------------------------------------------
   function playTone(freqStart, freqEnd, duration, gainPeak, type) {
     const c = ensureContext();
-    if (!c || c.state !== "running") return;
+    if (!c || !masterGain || c.state !== "running") return;
 
     const now = c.currentTime;
     const osc = c.createOscillator();
@@ -113,14 +203,14 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
 
   function playFilteredNoise(filterType, freqStart, freqEnd, q, duration, gainPeak) {
     const c = ensureContext();
-    if (!c || c.state !== "running" || !noiseBuffer) return;
+    if (!c || !masterGain || c.state !== "running" || !noiseBuffer) return;
 
     const now = c.currentTime;
     const src = c.createBufferSource();
@@ -142,44 +232,44 @@
 
     src.connect(filter);
     filter.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(masterGain);
     src.start(now);
     src.stop(now + duration + 0.02);
   }
 
   function playFootstep(sprinting) {
     const pitchJitter = 0.88 + Math.random() * 0.24;
-    const level = sprinting ? 0.11 : 0.08;
+    const level = sprinting ? 0.14 : 0.1;
     playFilteredNoise("bandpass", 520 * pitchJitter, 340 * pitchJitter, 1.4, 0.065, level);
     playTone(105 * pitchJitter, 46, 0.055, level * 0.75, "triangle");
   }
 
   function playJump() {
-    playFilteredNoise("bandpass", 280, 620, 1.1, 0.12, 0.055);
-    playTone(140, 190, 0.09, 0.035, "sine");
+    playFilteredNoise("bandpass", 280, 620, 1.1, 0.12, 0.075);
+    playTone(140, 190, 0.09, 0.045, "sine");
   }
 
   function playLand() {
-    playFilteredNoise("lowpass", 420, 160, 0.9, 0.11, 0.11);
-    playTone(115, 42, 0.1, 0.09, "triangle");
+    playFilteredNoise("lowpass", 420, 160, 0.9, 0.11, 0.14);
+    playTone(115, 42, 0.1, 0.11, "triangle");
   }
 
   function playDialogueNext() {
-    playTone(540, 610, 0.075, 0.04, "sine");
+    playTone(540, 610, 0.075, 0.055, "sine");
   }
 
   function playDialogueClose() {
-    playTone(460, 320, 0.09, 0.035, "sine");
+    playTone(460, 320, 0.09, 0.045, "sine");
   }
 
   function playSit() {
-    playFilteredNoise("lowpass", 340, 180, 1.0, 0.14, 0.06);
-    playTone(150, 88, 0.14, 0.05, "triangle");
+    playFilteredNoise("lowpass", 340, 180, 1.0, 0.14, 0.08);
+    playTone(150, 88, 0.14, 0.065, "triangle");
   }
 
   function setElevatorHum(active) {
     const c = ensureContext();
-    if (!c) return;
+    if (!c || !masterGain) return;
     if (active && !humNodes) {
       const osc1 = c.createOscillator();
       const osc2 = c.createOscillator();
@@ -199,48 +289,52 @@
       osc1.connect(filter);
       osc2.connect(filter);
       filter.connect(gain);
-      gain.connect(c.destination);
+      gain.connect(masterGain);
 
       osc1.start();
       osc2.start();
       humNodes = { osc1: osc1, osc2: osc2, gain: gain };
     }
-    humTargetGain = active ? 0.055 : 0.0;
+    humTargetGain = active ? 0.075 : 0.0;
   }
 
   function playCeilingSlide(closing) {
     if (closing) {
-      playFilteredNoise("lowpass", 240, 110, 1.2, 0.72, 0.08);
+      playFilteredNoise("lowpass", 240, 110, 1.2, 0.72, 0.1);
     } else {
-      playFilteredNoise("lowpass", 120, 260, 1.2, 0.65, 0.075);
+      playFilteredNoise("lowpass", 120, 260, 1.2, 0.65, 0.095);
     }
   }
 
   function playCeilingLock() {
-    playTone(95, 48, 0.16, 0.09, "triangle");
-    playFilteredNoise("lowpass", 280, 90, 1.4, 0.1, 0.06);
+    playTone(95, 48, 0.16, 0.11, "triangle");
+    playFilteredNoise("lowpass", 280, 90, 1.4, 0.1, 0.075);
   }
 
   function playLightsOn() {
-    playTone(760, 720, 0.04, 0.03, "square");
-    playTone(210, 175, 0.28, 0.04, "sine");
+    playTone(760, 720, 0.04, 0.04, "square");
+    playTone(210, 175, 0.28, 0.055, "sine");
   }
 
   function playButtonHover() {
-    playTone(980, 1020, 0.028, 0.02, "sine");
+    playTone(980, 1020, 0.028, 0.025, "sine");
   }
 
   function playButtonPress() {
-    playTone(660, 880, 0.14, 0.06, "sine");
+    playTone(660, 880, 0.14, 0.08, "sine");
   }
 
   function playButtonLocked() {
-    playTone(185, 130, 0.12, 0.055, "triangle");
+    playTone(185, 130, 0.12, 0.07, "triangle");
   }
 
   window.WorldAudio = {
     update: update,
     setSurfaceMode: setSurfaceMode,
+    setMuted: setMuted,
+    setVolume: setVolume,
+    isMuted: function () { return muted; },
+    getVolume: function () { return masterVolume; },
     playFootstep: playFootstep,
     playJump: playJump,
     playLand: playLand,

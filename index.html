@@ -13,7 +13,23 @@
 
   <div class="hud" id="hud">
     <div class="hud-top">
-      <span>HUMORHUNTER</span>
+      <div class="audio-control" id="audio-control">
+        <button type="button" class="audio-toggle" id="audio-toggle" aria-label="Toggle Sound">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M18.7 5.3a9.5 9.5 0 0 1 0 13.4"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <div class="volume-drawer">
+          <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="70" aria-label="Volume">
+        </div>
+      </div>
       <div class="hud-top-right">
         <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch Language">
           <span data-lang="ch" class="active">CH</span><span class="sep">/</span><span data-lang="en">EN</span>
