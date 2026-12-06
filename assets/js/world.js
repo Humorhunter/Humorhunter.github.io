@@ -10,6 +10,7 @@
   const dialogueBoxEl = document.getElementById("dialogue-box");
   const dialogueTextEl = document.getElementById("dialogue-text");
   const fallbackEl = document.getElementById("fallback");
+  const audio = window.WorldAudio || null;
 
   // ---------------------------------------------------------------------------
   // Language (CH / EN)
@@ -514,7 +515,7 @@
       "assets/models/tai-chi-elder-base/tai-chi-elder-base.glb",
       function (gltf) {
         const npcModel = gltf.scene;
-        npcModel.scale.setScalar(1.06);
+        npcModel.scale.setScalar(1.41);
         convertModelToMonochrome(npcModel);
         npcGroup.add(npcModel);
 
@@ -963,6 +964,7 @@
     activeDialogueEntry = pool[dialogueIndex];
     dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
     updateWorldAnchoredOverlays();
+    if (audio) audio.playDialogueNext();
   }
 
   function advanceNpcDialogue() {
@@ -971,9 +973,13 @@
     dialogueIndex = (dialogueIndex + 1) % pool.length;
     activeDialogueEntry = pool[dialogueIndex];
     dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
+    if (audio) audio.playDialogueNext();
   }
 
   function closeNpcDialogue() {
+    if (activeDialogueEntry && audio) {
+      audio.playDialogueClose();
+    }
     activeDialogueEntry = null;
     dialogueBoxEl.hidden = true;
   }
@@ -1024,6 +1030,7 @@
   let chamberLightLevel = 0;
   let nearbyTarget = null; // "npc" | "bench" | null
   let hoveredButton = null;
+  let elevatorHumActive = false;
   let seatStartPos = { x: 0, y: EYE_HEIGHT, z: 0, yaw: 0, pitch: 0 };
 
   const keys = Object.create(null);
@@ -1109,10 +1116,13 @@
     if (!btnMesh || !btnMesh.userData || !btnMesh.userData.floor) return;
     const floor = btnMesh.userData.floor;
     if (floor.action === "surface") {
+      if (audio) audio.playButtonPress();
       startOpeningCeilingToAscend();
     } else if (floor.action === "navigate" && floor.url) {
+      if (audio) audio.playButtonPress();
       window.location.href = floor.url;
     } else {
+      if (audio) audio.playButtonLocked();
       btnMesh.userData.flashTimer = 0.25;
     }
   }
@@ -1209,6 +1219,7 @@
     closeNpcDialogue();
     mode = "seated";
     sitElapsed = 0;
+    elevatorHumActive = false;
     player.vx = 0;
     player.vy = 0;
     player.vz = 0;
@@ -1220,6 +1231,10 @@
       pitch: player.pitch
     };
     interactPromptEl.hidden = true;
+    if (audio) {
+      audio.setSurfaceMode(false);
+      audio.playSit();
+    }
   }
 
   function startOpeningCeilingToAscend() {
@@ -1227,6 +1242,7 @@
     if (crosshair) crosshair.classList.remove("aiming");
     wallPanelGroup.visible = false;
     mode = "opening_ceiling";
+    if (audio) audio.playCeilingSlide(false);
   }
 
   function handleInteractKey() {
@@ -1275,6 +1291,7 @@
     if (e.code === "Space" && mode === "explore" && player.grounded) {
       player.vy = JUMP_SPEED;
       player.grounded = false;
+      if (audio) audio.playJump();
     }
   });
 
@@ -1428,7 +1445,11 @@
       }
     }
 
+    const prevHovered = hoveredButton;
     hoveredButton = hitBtn;
+    if (hitBtn && hitBtn !== prevHovered && audio) {
+      audio.playButtonHover();
+    }
     if (crosshair) {
       crosshair.classList.toggle("aiming", Boolean(hitBtn));
     }
@@ -1503,12 +1524,16 @@
     player.x += player.vx * dt;
     player.z += player.vz * dt;
 
+    const wasGrounded = player.grounded;
     player.vy -= GRAVITY * dt;
     player.y += player.vy * dt;
     if (player.y <= EYE_HEIGHT) {
       player.y = EYE_HEIGHT;
       player.vy = 0;
       player.grounded = true;
+      if (!wasGrounded && audio) {
+        audio.playLand();
+      }
     }
 
     resolveCollisions();
@@ -1523,7 +1548,12 @@
     const horizSpeed = Math.hypot(player.vx, player.vz);
     let bobOffset = 0;
     if (player.grounded && horizSpeed > 0.4) {
+      const prevStep = Math.floor((player.walkPhase + Math.PI * 0.5) / (Math.PI * 2));
       player.walkPhase += dt * (horizSpeed * 1.15);
+      const nextStep = Math.floor((player.walkPhase + Math.PI * 0.5) / (Math.PI * 2));
+      if (nextStep > prevStep && audio) {
+        audio.playFootstep(Boolean(keys.ShiftLeft || keys.ShiftRight));
+      }
       bobOffset =
         Math.sin(player.walkPhase) * 0.032 * Math.min(1, horizSpeed / WALK_SPEED);
     }
@@ -1556,6 +1586,10 @@
 
     // Wait 1.0s after sitting, then slowly lower ground unit (with bench, without NPC)
     if (sitElapsed >= 1.0) {
+      if (!elevatorHumActive && audio) {
+        elevatorHumActive = true;
+        audio.setElevatorHum(true);
+      }
       const remaining = Math.abs(LIFT_TARGET_Y - liftY);
       const easeFactor = Math.min(1, Math.max(0.28, remaining / 1.5));
       const rampIn = Math.min(1, (sitElapsed - 1.0) / 0.6);
@@ -1567,6 +1601,11 @@
         player.y = liftY + SEAT_EYE_HEIGHT;
         syncCamera(0);
         mode = "closing_ceiling";
+        if (audio) {
+          elevatorHumActive = false;
+          audio.setElevatorHum(false);
+          audio.playCeilingSlide(true);
+        }
         return;
       }
     }
@@ -1585,6 +1624,10 @@
     if (ceilingProgress >= 1) {
       wallPanelGroup.visible = true;
       mode = "elevator_bottom";
+      if (audio) {
+        audio.playCeilingLock();
+        audio.playLightsOn();
+      }
     }
     syncCamera(0);
   }
@@ -1606,6 +1649,7 @@
 
     if (ceilingProgress <= 0) {
       mode = "ascending";
+      if (audio) audio.setElevatorHum(true);
     }
     syncCamera(0);
   }
@@ -1623,6 +1667,10 @@
       player.y = EYE_HEIGHT;
       player.grounded = true;
       mode = "explore";
+      if (audio) {
+        audio.setElevatorHum(false);
+        audio.setSurfaceMode(true);
+      }
       syncCamera(0);
       updateNearbyTarget();
       return;
@@ -1656,6 +1704,7 @@
     updateLampLights(player.x, player.z);
     updateWallButtonAiming(dt);
     updateWorldAnchoredOverlays();
+    if (audio) audio.update(dt);
 
     if (hudCoords) {
       hudCoords.textContent =
