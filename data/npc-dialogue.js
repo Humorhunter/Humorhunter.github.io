@@ -7,23 +7,27 @@
 // ============================================================================
 window.NPC_DIALOGUE_POOL = [
   {
-    ch: "你走过那排路灯的时候，光其实一直在数你的步子。",
-    en: "While you walked past those lamps, the light was counting your steps."
+    ch: "他恨雪。",
+    en: "He hate snow."
   },
   {
-    ch: "远处的楼不会自己靠近，它们只是站在雾里等有人抬头。",
-    en: "Those towers in the distance never come closer; they only wait in the fog for someone to look up."
+    ch: "金钱或者是尼古丁，你究竟在追求什么？",
+    en: "Money or nicotine, what are you pursuing?"
   },
   {
-    ch: "如果觉得平原太空，可以在旁边的长椅坐一会儿。",
-    en: "If the plain feels too empty, take a seat on the bench beside me."
+    ch: "一个好女孩胜过一千个坏女人。",
+    en: "One good girl is worth a thousand bad women."
   },
   {
-    ch: "地面之下还有别层，只是大多数人只在上面走。",
-    en: "There are floors beneath this ground—most people just keep walking on top."
+    ch: "如果觉得这里太空，可以在旁边的长椅坐一会儿。",
+    en: "If you feel too empty, take a seat."
   },
   {
-    ch: "黑白灰已经够用了，多余的颜色只会让人分心。",
-    en: "Black, white, and gray are enough. Extra color only gets in the way."
+    ch: "贫穷并非恶行，这话不假。我也知道，酗酒绝非美德，这也是事实。但赤贫，赤贫就是一种恶行。",
+    en: "Poverty is no vice, that is true. And I know, too, that drunkenness is no virtue, that is also true. But destitution, sir, destitution is a vice."
+  },
+  {
+    ch: "五色令人目盲。子曰：“绘事后素。”",
+    en: "The five colors blind the eyes. Confucius said, 'The application of colors comes after the plain white background is prepared. '"
   }
 ];
