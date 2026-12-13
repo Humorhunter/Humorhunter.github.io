@@ -9,7 +9,7 @@ window.ANALYTICS_CONFIG = {
   goatcounterScriptUrl: "https://gc.zgo.at/count.js",
 
   // 方案三：Cloudflare Worker 域名，例如 "https://humorhunter-counter.yourname.workers.dev"
-  workerUrl: "",
+  workerUrl: "humorhunter-counter.humorhunter-counter.workers.dev",
 
   // true：同一浏览器标签页会话内不重复计数；false：每次进入或乘梯都累加
   dedupePerSession: true

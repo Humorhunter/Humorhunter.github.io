@@ -2,7 +2,7 @@
   "use strict";
 
   const BGM_SRC = "assets/sounds/background.mp4";
-  const SFX_ATTENUATION_DB = -60;
+  const SFX_ATTENUATION_DB = -50;
   const SFX_ATTENUATION_GAIN = Math.pow(10, SFX_ATTENUATION_DB / 20); // 0.0001
   const VOL_MIN_DB = -50;
   const VOL_MAX_DB = 50;
