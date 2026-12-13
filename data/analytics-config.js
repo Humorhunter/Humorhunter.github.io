@@ -5,7 +5,7 @@
 // ============================================================================
 window.ANALYTICS_CONFIG = {
   // 方案一：GoatCounter 数据接收地址，例如 "https://humorhunter.goatcounter.com/count"
-  goatcounterEndpoint: "",
+  goatcounterEndpoint: "https://humorhunter.goatcounter.com/count",
   goatcounterScriptUrl: "https://gc.zgo.at/count.js",
 
   // 方案三：Cloudflare Worker 域名，例如 "https://humorhunter-counter.yourname.workers.dev"
