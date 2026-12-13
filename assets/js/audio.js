@@ -5,7 +5,7 @@
   const SFX_ATTENUATION_DB = -60;
   const SFX_ATTENUATION_GAIN = Math.pow(10, SFX_ATTENUATION_DB / 20); // 0.0001
   const VOL_MIN_DB = -50;
-  const VOL_MAX_DB = 8;
+  const VOL_MAX_DB = 50;
 
   const audioControlEl = document.getElementById("audio-control");
   const audioToggleBtn = document.getElementById("audio-toggle");
@@ -13,10 +13,10 @@
 
   let savedVol = parseFloat(localStorage.getItem("hh_volume"));
   if (Number.isNaN(savedVol) || savedVol < 0 || savedVol > 1) {
-    savedVol = 0.7;
+    savedVol = 0.5;
   }
   let masterVolume = savedVol;
-  let lastNonZeroVolume = savedVol > 0 ? savedVol : 0.7;
+  let lastNonZeroVolume = savedVol > 0 ? savedVol : 0.5;
   let muted = localStorage.getItem("hh_muted") === "1" || masterVolume === 0;
 
   let ctx = null;
@@ -43,7 +43,7 @@
 
   function sliderToGain(norm) {
     if (muted || norm <= 0) return 0;
-    const curved = Math.pow(Math.max(0, Math.min(1, norm)), 0.7);
+    const curved = Math.pow(Math.max(0, Math.min(1, norm)), 0.5);
     const db = VOL_MIN_DB + (VOL_MAX_DB - VOL_MIN_DB) * curved;
     return Math.pow(10, db / 20);
   }
@@ -134,7 +134,7 @@
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
     if (!muted && masterVolume === 0) {
-      masterVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.7;
+      masterVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 0.5;
       localStorage.setItem("hh_volume", String(masterVolume));
     }
     localStorage.setItem("hh_muted", muted ? "1" : "0");

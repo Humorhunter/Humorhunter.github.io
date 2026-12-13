@@ -11,6 +11,7 @@
   const dialogueTextEl = document.getElementById("dialogue-text");
   const fallbackEl = document.getElementById("fallback");
   const audio = window.WorldAudio || null;
+  const analytics = window.WorldAnalytics || null;
 
   // ---------------------------------------------------------------------------
   // Language (CH / EN)
@@ -547,6 +548,45 @@
   scene.add(wallPanelGroup);
 
   const wallButtonMeshes = [];
+  let statsMesh = null;
+  let statsCanvas = null;
+  let statsTexture = null;
+
+  function drawStatsCanvas(stats) {
+    if (!statsCanvas) return;
+    const ctx = statsCanvas.getContext("2d");
+    const w = statsCanvas.width;
+    const h = statsCanvas.height;
+
+    ctx.fillStyle = "#101013";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, w - 2, h - 2);
+
+    if (!stats) return;
+    const label =
+      currentLang === "en"
+        ? "VISITS " + stats.visits + "  ·  LIFT " + stats.elevators
+        : "访客 " + stats.visits + "  ·  乘梯 " + stats.elevators;
+    ctx.fillStyle = "rgba(242, 242, 242, 0.78)";
+    ctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, 'PingFang SC', monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, w / 2, h / 2 + 1);
+  }
+
+  function refreshStatsDisplay() {
+    if (!statsMesh || !statsTexture) return;
+    const stats = analytics ? analytics.getStats() : null;
+    if (!stats) {
+      statsMesh.visible = false;
+      return;
+    }
+    drawStatsCanvas(stats);
+    statsTexture.needsUpdate = true;
+    statsMesh.visible = true;
+  }
 
   function drawWallButtonCanvas(canvasEl, floor, isHovered) {
     const ctx = canvasEl.getContext("2d");
@@ -600,7 +640,7 @@
     const btnW = 0.98;
     const btnH = 0.24;
     const btnStep = 0.32;
-    const panelH = Math.max(0.55, floors.length * btnStep + 0.26);
+    const panelH = Math.max(0.65, floors.length * btnStep + 0.42);
 
     const backing = new THREE.Mesh(
       new THREE.BoxGeometry(1.18, panelH, 0.05),
@@ -655,6 +695,32 @@
       wallPanelGroup.add(btnMesh);
       wallButtonMeshes.push(btnMesh);
     });
+
+    statsCanvas = document.createElement("canvas");
+    statsCanvas.width = 512;
+    statsCanvas.height = 64;
+    statsTexture = new THREE.CanvasTexture(statsCanvas);
+    statsTexture.encoding = THREE.sRGBEncoding;
+
+    const statsMat = new THREE.MeshStandardMaterial({
+      map: statsTexture,
+      emissive: 0xffffff,
+      emissiveMap: statsTexture,
+      emissiveIntensity: 0.45,
+      roughness: 0.5,
+      metalness: 0.1
+    });
+    statsMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.98, 0.11, 0.03),
+      [sideMat, sideMat, sideMat, sideMat, sideMat, statsMat]
+    );
+    statsMesh.position.set(0, -startY - btnStep * 0.72, -0.03);
+    statsMesh.visible = false;
+    wallPanelGroup.add(statsMesh);
+
+    if (analytics) {
+      analytics.subscribeStats(refreshStatsDisplay);
+    }
   }
   buildWallElevatorPanel();
 
@@ -1075,6 +1141,7 @@
       dialogueTextEl.textContent = resolveDialogueText(activeDialogueEntry);
     }
     refreshWallButtonLabels();
+    refreshStatsDisplay();
   }
 
   if (langToggleBtn) {
@@ -1624,6 +1691,9 @@
     if (ceilingProgress >= 1) {
       wallPanelGroup.visible = true;
       mode = "elevator_bottom";
+      if (analytics) {
+        analytics.trackElevator();
+      }
       if (audio) {
         audio.playCeilingLock();
         audio.playLightsOn();
