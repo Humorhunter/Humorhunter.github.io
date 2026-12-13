@@ -4,9 +4,9 @@ compatibility_date = "2026-12-01"
 
 # 部署前请先创建 KV 命名空间并把生成的 id 填到下面：
 #   npx wrangler kv namespace create COUNTER_KV
-# [[kv_namespaces]]
-# binding = "COUNTER_KV"
-# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "COUNTER_KV"
+id = "43a4e4c99f754c29ac17d97ac4845435"
 
 [vars]
 ALLOWED_ORIGIN = "https://humorhunter.github.io"
