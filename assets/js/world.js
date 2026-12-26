@@ -560,32 +560,28 @@
 
     ctx.fillStyle = "#101013";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(1, 1, w - 2, h - 2);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
 
-    if (!stats) return;
+    const visitsText = stats ? String(stats.visits) : "--";
+    const liftsText = stats ? String(stats.elevators) : "--";
     const label =
       currentLang === "en"
-        ? "VISITS " + stats.visits + "  ·  LIFT " + stats.elevators
-        : "访客 " + stats.visits + "  ·  乘梯 " + stats.elevators;
-    ctx.fillStyle = "rgba(242, 242, 242, 0.78)";
-    ctx.font = "500 22px ui-monospace, SFMono-Regular, Menlo, 'PingFang SC', monospace";
+        ? "VISITS " + visitsText + "   ·   LIFT " + liftsText
+        : "访客 " + visitsText + "   ·   乘梯 " + liftsText;
+    ctx.fillStyle = "rgba(245, 245, 247, 0.9)";
+    ctx.font = "600 40px ui-monospace, SFMono-Regular, Menlo, 'PingFang SC', monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, w / 2, h / 2 + 1);
+    ctx.fillText(label, w / 2, h / 2 + 2);
   }
 
   function refreshStatsDisplay() {
     if (!statsMesh || !statsTexture) return;
     const stats = analytics ? analytics.getStats() : null;
-    if (!stats) {
-      statsMesh.visible = false;
-      return;
-    }
     drawStatsCanvas(stats);
     statsTexture.needsUpdate = true;
-    statsMesh.visible = true;
   }
 
   function drawWallButtonCanvas(canvasEl, floor, isHovered) {
@@ -640,7 +636,7 @@
     const btnW = 0.98;
     const btnH = 0.24;
     const btnStep = 0.32;
-    const panelH = Math.max(0.65, floors.length * btnStep + 0.42);
+    const panelH = Math.max(0.55, floors.length * btnStep + 0.26);
 
     const backing = new THREE.Mesh(
       new THREE.BoxGeometry(1.18, panelH, 0.05),
@@ -696,9 +692,11 @@
       wallButtonMeshes.push(btnMesh);
     });
 
+    // High-mounted monochrome stats board on the back (North) wall facing +Z
     statsCanvas = document.createElement("canvas");
-    statsCanvas.width = 512;
-    statsCanvas.height = 64;
+    statsCanvas.width = 768;
+    statsCanvas.height = 192;
+    drawStatsCanvas(analytics ? analytics.getStats() : null);
     statsTexture = new THREE.CanvasTexture(statsCanvas);
     statsTexture.encoding = THREE.sRGBEncoding;
 
@@ -706,17 +704,18 @@
       map: statsTexture,
       emissive: 0xffffff,
       emissiveMap: statsTexture,
-      emissiveIntensity: 0.45,
-      roughness: 0.5,
+      emissiveIntensity: 0.72,
+      roughness: 0.45,
       metalness: 0.1
     });
+    // Front face is +Z (index 4 in BoxGeometry material array)
     statsMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.98, 0.11, 0.03),
-      [sideMat, sideMat, sideMat, sideMat, sideMat, statsMat]
+      new THREE.BoxGeometry(2.4, 0.56, 0.05),
+      [sideMat, sideMat, sideMat, sideMat, statsMat, sideMat]
     );
-    statsMesh.position.set(0, -startY - btnStep * 0.72, -0.03);
+    statsMesh.position.set(LIFT_X, LIFT_TARGET_Y + 2.85, HOLE_MIN_Z + 0.05);
     statsMesh.visible = false;
-    wallPanelGroup.add(statsMesh);
+    scene.add(statsMesh);
 
     if (analytics) {
       analytics.subscribeStats(refreshStatsDisplay);
@@ -1096,6 +1095,7 @@
   let chamberLightLevel = 0;
   let nearbyTarget = null; // "npc" | "bench" | null
   let hoveredButton = null;
+  let isSeatedAtBottom = true;
   let elevatorHumActive = false;
   let seatStartPos = { x: 0, y: EYE_HEIGHT, z: 0, yaw: 0, pitch: 0 };
 
@@ -1267,8 +1267,8 @@
     player.yaw -= dx * MOUSE_SENSITIVITY;
     player.pitch -= dy * MOUSE_SENSITIVITY;
 
-    if (mode !== "explore") {
-      // Seated / underground camera clamp around forward (+Z / PI)
+    if (mode !== "explore" && !(mode === "elevator_bottom" && !isSeatedAtBottom)) {
+      // Seated / shaft-transit camera clamp around forward (+Z / PI)
       const baseYaw = Math.PI;
       let rel = player.yaw - baseYaw;
       while (rel > Math.PI) rel -= Math.PI * 2;
@@ -1304,18 +1304,64 @@
     }
   }
 
+  function standUpInChamber() {
+    isSeatedAtBottom = false;
+    player.x = LIFT_X;
+    player.z = LIFT_Z + 1.15;
+    player.y = LIFT_TARGET_Y + EYE_HEIGHT;
+    player.vx = 0;
+    player.vy = 0;
+    player.vz = 0;
+    player.grounded = true;
+    syncCamera(0);
+    updateNearbyTarget();
+    if (audio) audio.playSit();
+  }
+
+  function sitBackDownInChamber() {
+    isSeatedAtBottom = true;
+    player.x = LIFT_X;
+    player.z = LIFT_Z + 0.08;
+    player.y = LIFT_TARGET_Y + SEAT_EYE_HEIGHT;
+    player.vx = 0;
+    player.vy = 0;
+    player.vz = 0;
+    player.yaw = Math.PI;
+    player.pitch = 0.04;
+    nearbyTarget = null;
+    syncCamera(0);
+    if (audio) audio.playSit();
+  }
+
   function startOpeningCeilingToAscend() {
     hoveredButton = null;
     if (crosshair) crosshair.classList.remove("aiming");
     wallPanelGroup.visible = false;
+    if (statsMesh) statsMesh.visible = false;
+    if (!isSeatedAtBottom) {
+      isSeatedAtBottom = true;
+      player.x = LIFT_X;
+      player.z = LIFT_Z + 0.08;
+      player.y = LIFT_TARGET_Y + SEAT_EYE_HEIGHT;
+      player.vx = 0;
+      player.vy = 0;
+      player.vz = 0;
+      player.yaw = Math.PI;
+      player.pitch = 0.04;
+      syncCamera(0);
+    }
     mode = "opening_ceiling";
     if (audio) audio.playCeilingSlide(false);
   }
 
   function handleInteractKey() {
     if (mode === "elevator_bottom") {
-      if (hoveredButton) {
+      if (isSeatedAtBottom) {
+        standUpInChamber();
+      } else if (hoveredButton) {
         triggerWallButton(hoveredButton);
+      } else if (nearbyTarget === "bench") {
+        sitBackDownInChamber();
       }
       return;
     }
@@ -1355,7 +1401,9 @@
       closeNpcDialogue();
     }
 
-    if (e.code === "Space" && mode === "explore" && player.grounded) {
+    const canJump =
+      mode === "explore" || (mode === "elevator_bottom" && !isSeatedAtBottom);
+    if (e.code === "Space" && canJump && player.grounded) {
       player.vy = JUMP_SPEED;
       player.grounded = false;
       if (audio) audio.playJump();
@@ -1402,9 +1450,17 @@
       }
     }
 
+    if (mode === "elevator_bottom" && !isSeatedAtBottom) {
+      const margin = PLAYER_RADIUS + 0.06;
+      if (player.x > HOLE_MAX_X - margin) player.x = HOLE_MAX_X - margin;
+      if (player.x < HOLE_MIN_X + margin) player.x = HOLE_MIN_X + margin;
+      if (player.z > HOLE_MAX_Z - margin) player.z = HOLE_MAX_Z - margin;
+      if (player.z < HOLE_MIN_Z + margin) player.z = HOLE_MIN_Z + margin;
+    }
+
     for (let i = 0; i < boxColliders.length; i++) {
       const b = boxColliders[i];
-      if (b.isBench && liftY < -0.5) continue;
+      if (b.isBench && isSeatedAtBottom && mode !== "explore") continue;
       const closestX = Math.max(b.minX, Math.min(player.x, b.maxX));
       const closestZ = Math.max(b.minZ, Math.min(player.z, b.maxZ));
       const dx = player.x - closestX;
@@ -1427,6 +1483,12 @@
   // World-Space Prompts & NPC Animation
   // ---------------------------------------------------------------------------
   function updateNearbyTarget() {
+    if (mode === "elevator_bottom" && !isSeatedAtBottom) {
+      const distBench = Math.hypot(player.x - LIFT_X, player.z - LIFT_Z);
+      nearbyTarget = !hoveredButton && distBench <= 2.5 ? "bench" : null;
+      return;
+    }
+
     if (mode !== "explore") {
       nearbyTarget = null;
       return;
@@ -1446,11 +1508,16 @@
   }
 
   function updateWorldAnchoredOverlays() {
-    if (mode === "explore" && !activeDialogueEntry && nearbyTarget) {
+    const canShowPrompt =
+      (mode === "explore" && !activeDialogueEntry && nearbyTarget) ||
+      (mode === "elevator_bottom" && !isSeatedAtBottom && nearbyTarget === "bench");
+
+    if (canShowPrompt) {
+      const benchY = mode === "elevator_bottom" ? LIFT_TARGET_Y + 1.38 : 1.38;
       const anchor =
         nearbyTarget === "npc"
           ? projectToScreen(NPC_X + 0.24, 1.88, NPC_Z)
-          : projectToScreen(LIFT_X, 1.38, LIFT_Z);
+          : projectToScreen(LIFT_X, benchY, LIFT_Z);
 
       if (anchor.visible) {
         interactPromptEl.style.left = anchor.x.toFixed(1) + "px";
@@ -1556,7 +1623,7 @@
     return a + diff * tVal;
   }
 
-  function updateExplore(dt) {
+  function updateHorizontalAndVerticalPhysics(dt, floorBaseY, checkDialogueDist) {
     let moveForward = 0;
     let moveRight = 0;
 
@@ -1592,10 +1659,11 @@
     player.z += player.vz * dt;
 
     const wasGrounded = player.grounded;
+    const targetEyeY = floorBaseY + EYE_HEIGHT;
     player.vy -= GRAVITY * dt;
     player.y += player.vy * dt;
-    if (player.y <= EYE_HEIGHT) {
-      player.y = EYE_HEIGHT;
+    if (player.y <= targetEyeY) {
+      player.y = targetEyeY;
       player.vy = 0;
       player.grounded = true;
       if (!wasGrounded && audio) {
@@ -1605,7 +1673,7 @@
 
     resolveCollisions();
 
-    if (activeDialogueEntry) {
+    if (checkDialogueDist && activeDialogueEntry) {
       const distNpc = Math.hypot(player.x - NPC_X, player.z - NPC_Z);
       if (distNpc > 4.8) {
         closeNpcDialogue();
@@ -1627,6 +1695,10 @@
 
     syncCamera(bobOffset);
     updateNearbyTarget();
+  }
+
+  function updateExplore(dt) {
+    updateHorizontalAndVerticalPhysics(dt, 0, true);
   }
 
   function updateSeated(dt) {
@@ -1689,7 +1761,12 @@
     setCeilingProgress(ceilingProgress);
 
     if (ceilingProgress >= 1) {
+      isSeatedAtBottom = true;
       wallPanelGroup.visible = true;
+      if (statsMesh) {
+        refreshStatsDisplay();
+        statsMesh.visible = true;
+      }
       mode = "elevator_bottom";
       if (analytics) {
         analytics.trackElevator();
@@ -1706,7 +1783,11 @@
     chamberLightLevel = Math.min(1, chamberLightLevel + dt * 1.6);
     chamberLight.intensity = chamberLightLevel * 2.4;
     wallPanelLight.intensity = chamberLightLevel * 1.15;
-    syncCamera(0);
+    if (isSeatedAtBottom) {
+      syncCamera(0);
+    } else {
+      updateHorizontalAndVerticalPhysics(dt, LIFT_TARGET_Y, false);
+    }
   }
 
   function updateOpeningCeiling(dt) {

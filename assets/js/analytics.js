@@ -4,7 +4,11 @@
   const cfg = window.ANALYTICS_CONFIG || {};
   const gcEndpoint = String(cfg.goatcounterEndpoint || "").trim();
   const gcScriptUrl = String(cfg.goatcounterScriptUrl || "https://gc.zgo.at/count.js").trim();
-  const workerUrl = String(cfg.workerUrl || "").trim().replace(/\/+$/, "");
+  const rawWorkerUrl = String(cfg.workerUrl || "").trim().replace(/\/+$/, "");
+  const workerUrl =
+    rawWorkerUrl && !/^https?:\/\//i.test(rawWorkerUrl)
+      ? "https://" + rawWorkerUrl
+      : rawWorkerUrl;
   const dedupe = cfg.dedupePerSession !== false;
 
   const VISIT_KEY = "hh_kv_visit_v1";
